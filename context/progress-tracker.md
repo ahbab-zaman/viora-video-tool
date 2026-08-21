@@ -8,8 +8,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 1 — Foundation
-**Last completed:** 02 Prisma schema — core models
-**Next:** 03 Google OAuth (Auth.js)
+**Last completed:** 04 Base layout, design tokens, Inter font
+**Next:** 05 Sidebar shell + protected routes
 
 ---
 
@@ -19,8 +19,8 @@ Update this file after every completed feature. Any AI agent reading this should
 
 - [x] 01 Monorepo setup (pnpm workspaces, apps/web, apps/worker, packages/shared-types)
 - [x] 02 Prisma schema — core models
-- [ ] 03 Google OAuth (Auth.js)
-- [ ] 04 Base layout, design tokens, Inter font
+- [x] 03 Google OAuth (Auth.js)
+- [x] 04 Base layout, design tokens, Inter font
 - [ ] 05 Sidebar shell + protected routes
 
 ### Phase 2 — Landing Page

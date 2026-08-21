@@ -19,4 +19,20 @@ After building any component — update this file with the component name, file 
 
 ## Components
 
-_Empty. Components will be added here as they are built._
+### ThemeProvider
+- **File:** `apps/web/src/components/ui/ThemeProvider.tsx`
+- **Purpose:** Wraps the application with theme management capabilities
+- **Classes:** Uses `next-themes` provider with default styling
+- **Usage:** Wrap root layout or specific sections that need theme support
+
+### RootLayout
+- **File:** `apps/web/src/app/layout.tsx`
+- **Purpose:** Base layout with Inter font and global styles
+- **Classes:** Uses Inter font family with Tailwind CSS variables
+- **Usage:** Root layout for the entire application
+
+### GlobalStyles
+- **File:** `apps/web/src/app/globals.css`
+- **Purpose:** Global CSS with design tokens and Tailwind directives
+- **Classes:** Defines CSS variables for colors and typography
+- **Usage:** Imported in root layout for global styling

@@ -245,3 +245,7 @@ size: 36x36px
 - `--color-accent` (#8B5CF6) is the only violet used for primary actions — never use Tailwind's built-in purple/violet scale.
 - The interface stays mostly black/zinc/white — violet is reserved for AI actions, primary CTAs, active states, and progress indicators, never a dominant fill.
 - All borders default to `--color-border` (#27272A) — never use `border-zinc-*` or similar
+
+## Implementation Status
+
+✅ **Implemented** — All design tokens from this file have been implemented in `apps/web/src/app/globals.css` using Tailwind v4's `@theme` directive. The tokens are automatically generated as utility classes (e.g., `bg-accent`, `text-text-primary`, `border-border`).
