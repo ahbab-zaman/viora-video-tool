@@ -8,5 +8,9 @@
     "build": "pnpm --filter @viora/web build",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint"
+  },
+  "dependencies": {
+    "@auth/prisma-adapter": "^2.11.3",
+    "next-auth": "5.0.0-beta.32"
   }
 }
