@@ -36,3 +36,15 @@ After building any component — update this file with the component name, file 
 - **Purpose:** Global CSS with design tokens and Tailwind directives
 - **Classes:** Defines CSS variables for colors and typography
 - **Usage:** Imported in root layout for global styling
+
+### Sidebar
+- **File:** `apps/web/src/components/layout/Sidebar.tsx`
+- **Purpose:** Fixed sidebar navigation for app shell
+- **Classes:** `bg-surface`, `border-r border-border`, `w-64`
+- **Usage:** Used in AppShell for authenticated routes
+
+### AppShell
+- **File:** `apps/web/src/components/layout/AppShell.tsx`
+- **Purpose:** App layout with sidebar and main content area
+- **Classes:** `ml-64`, `p-8`
+- **Usage:** Wraps all authenticated page content

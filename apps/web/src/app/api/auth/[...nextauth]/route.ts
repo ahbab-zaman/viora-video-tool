@@ -1,35 +1,26 @@
 import NextAuth from "next-auth";
-import type { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
-import { PrismaAdapter } from "@auth/prisma-adapter";
-import { prisma } from "@/lib/prisma";
 
-export const authOptions: NextAuthOptions = {
-  adapter: PrismaAdapter(prisma),
+export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-      authorization: {
-        params: {
-          scope: "openid email profile",
-          access_type: "offline",
-          prompt: "consent",
-        },
-      },
     }),
   ],
   callbacks: {
     async signIn({ user, account }) {
-      if (account?.provider === "google") {
-        // Ensure user is created/updated in database
-        return true;
-      }
-      return false;
+      return true;
     },
-    async session({ session, user }) {
-      if (session.user) {
-        session.user.id = user.id as string;
+    async jwt({ token, user }) {
+      if (user) {
+        token.id = user.id;
+      }
+      return token;
+    },
+    async session({ session, token }) {
+      if (token?.id) {
+        session.user.id = token.id as string;
       }
       return session;
     },
@@ -39,12 +30,11 @@ export const authOptions: NextAuthOptions = {
     error: "/login",
   },
   session: {
-    strategy: "database",
+    strategy: "jwt",
   },
   secret: process.env.NEXTAUTH_SECRET,
-};
+  trustHost: true,
+});
 
-export handler = NextAuth(authOptions);
-
-export const GET = handler.GET;
-export const POST = handler.POST;
+export const GET = handlers.GET;
+export const POST = handlers.POST;

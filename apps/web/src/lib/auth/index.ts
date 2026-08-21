@@ -1,11 +1,10 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth/options";
+import { auth } from "@/app/api/auth/[...nextauth]/route";
 
 export async function getAuthSession() {
-  return getServerSession(authOptions);
+  return auth();
 }
 
 export async function getCurrentUser() {
-  const session = await getAuthSession();
+  const session = await auth();
   return session?.user;
 }

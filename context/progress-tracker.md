@@ -8,8 +8,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 1 — Foundation
-**Last completed:** 04 Base layout, design tokens, Inter font
-**Next:** 05 Sidebar shell + protected routes
+**Last completed:** 05 Sidebar shell + protected routes
+**Next:** 06 Navbar (Phase 2 — Landing Page)
 
 ---
 
@@ -21,7 +21,7 @@ Update this file after every completed feature. Any AI agent reading this should
 - [x] 02 Prisma schema — core models
 - [x] 03 Google OAuth (Auth.js)
 - [x] 04 Base layout, design tokens, Inter font
-- [ ] 05 Sidebar shell + protected routes
+- [x] 05 Sidebar shell + protected routes
 
 ### Phase 2 — Landing Page
 
