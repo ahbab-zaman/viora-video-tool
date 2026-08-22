@@ -48,3 +48,66 @@ After building any component — update this file with the component name, file 
 - **Purpose:** App layout with sidebar and main content area
 - **Classes:** `ml-64`, `p-8`
 - **Usage:** Wraps all authenticated page content
+
+### Navbar
+- **File:** `apps/web/src/components/layout/Navbar.tsx`
+- **Purpose:** Top navigation bar for landing page with glassmorphism treatment
+- **Classes:** `bg-background/80`, `backdrop-blur-md`, `border-b border-border`
+- **Usage:** Used in landing page for navigation links, login, and CTA
+- **Links:** Product, How it works, Examples, Pricing, Login, Start Creating
+- **Responsive:** Mobile hamburger menu with `useState` toggle
+
+### Hero
+- **File:** `apps/web/src/components/landing/Hero.tsx`
+- **Purpose:** Landing page hero section with headline, interactive prompt demo, and video preview placeholder
+- **Classes:** Headline: `text-4xl font-bold text-text-primary sm:text-5xl lg:text-6xl`; Prompt input: `bg-surface/80 backdrop-blur-md border-border` (glassmorphism); CTA: `bg-accent text-accent-foreground`; Video placeholder: `bg-surface border-border rounded-2xl aspect-video`
+- **Usage:** Main hero section on landing page
+- **Interactive:** Prompt input with `useState` for typing, links to login with callback
+
+### InteractiveDemo
+- **File:** `apps/web/src/components/landing/InteractiveDemo.tsx`
+- **Purpose:** Static preview of the 5-step pipeline flow (Prompt → Script → Voice → Presenter → Video)
+- **Classes:** Section: `bg-surface-secondary px-6 py-20`; Step card: `border border-border bg-surface rounded-xl h-12 w-12`; Heading: `text-2xl font-semibold text-text-primary`
+- **Usage:** Below Hero on landing page, shows the pipeline flow visually
+
+### HowItWorks
+- **File:** `apps/web/src/components/landing/HowItWorks.tsx`
+- **Purpose:** 3-step process explanation (Upload photo → Write/generate script → AI creates video)
+- **Classes:** Section: `px-6 py-20`; Card: `rounded-2xl border border-border bg-surface p-6`; Step number: `bg-accent/10 text-accent rounded-full h-10 w-10`
+- **Usage:** Below InteractiveDemo on landing page
+
+### AICapabilities
+- **File:** `apps/web/src/components/landing/AICapabilities.tsx`
+- **Purpose:** 6-card grid showcasing AI features (script generation, voice, animation, editing, rendering, speed)
+- **Classes:** Section: `bg-surface-secondary px-6 py-20`; Card: `rounded-2xl border border-border bg-surface p-6`; Icon: `text-accent text-lg`
+- **Usage:** Below HowItWorks on landing page
+
+### UseCases
+- **File:** `apps/web/src/components/landing/UseCases.tsx`
+- **Purpose:** 6-card grid highlighting target user scenarios (founders, marketers, educators, salespeople, creators, developers)
+- **Classes:** Section: `px-6 py-20`; Card: `rounded-2xl border border-border bg-surface p-6`; Icon: `text-2xl`
+- **Usage:** Below AICapabilities on landing page
+
+### ExampleVideos
+- **File:** `apps/web/src/components/landing/ExampleVideos.tsx`
+- **Purpose:** 6-card grid of example video placeholders with play button, title, category, and duration
+- **Classes:** Section: `bg-surface-secondary px-6 py-20`; Card: `rounded-2xl border border-border bg-surface`; Hover: `hover:border-accent/30 hover:scale-[1.02]` (violet glow + subtle scale)
+- **Usage:** Below UseCases on landing page
+
+### WhyThisProduct
+- **File:** `apps/web/src/components/landing/WhyThisProduct.tsx`
+- **Purpose:** 6-card grid highlighting key differentiators (no camera, AI script, fast, professional, reusable, cost-effective)
+- **Classes:** Section: `px-6 py-20`; Card: `rounded-2xl border border-border bg-surface p-6`; Icon: `text-2xl`
+- **Usage:** Below ExampleVideos on landing page
+
+### FinalCTA
+- **File:** `apps/web/src/components/landing/FinalCTA.tsx`
+- **Purpose:** Final call-to-action section with heading, description, and two CTA buttons
+- **Classes:** Section: `bg-surface-secondary px-6 py-20`; Primary CTA: `bg-accent text-accent-foreground rounded-md px-6 py-3`; Secondary CTA: `border border-border text-text-primary rounded-md px-6 py-3`
+- **Usage:** Below WhyThisProduct on landing page
+
+### Footer
+- **File:** `apps/web/src/components/landing/Footer.tsx`
+- **Purpose:** Landing page footer with branding, product/resources/legal links, and copyright
+- **Classes:** Section: `border-t border-border bg-background px-6 py-12`; Links: `text-text-secondary hover:text-text-primary`
+- **Usage:** Bottom of landing page

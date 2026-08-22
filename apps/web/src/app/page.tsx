@@ -1,13 +1,27 @@
+import { Navbar } from "@/components/layout/Navbar";
+import { Hero } from "@/components/landing/Hero";
+import { InteractiveDemo } from "@/components/landing/InteractiveDemo";
+import { HowItWorks } from "@/components/landing/HowItWorks";
+import { AICapabilities } from "@/components/landing/AICapabilities";
+import { UseCases } from "@/components/landing/UseCases";
+import { ExampleVideos } from "@/components/landing/ExampleVideos";
+import { WhyThisProduct } from "@/components/landing/WhyThisProduct";
+import { FinalCTA } from "@/components/landing/FinalCTA";
+import { Footer } from "@/components/landing/Footer";
+
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-zinc-50 p-8 text-center dark:bg-black">
-      <h1 className="text-3xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
-        Viora
-      </h1>
-      <p className="max-w-md text-lg text-zinc-600 dark:text-zinc-400">
-        Turn a single portrait photo and a prompt into a presenter-style talking
-        video.
-      </p>
-    </main>
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      <Hero />
+      <InteractiveDemo />
+      <HowItWorks />
+      <AICapabilities />
+      <UseCases />
+      <ExampleVideos />
+      <WhyThisProduct />
+      <FinalCTA />
+      <Footer />
+    </div>
   );
 }
