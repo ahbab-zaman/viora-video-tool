@@ -111,3 +111,69 @@ After building any component — update this file with the component name, file 
 - **Purpose:** Landing page footer with branding, product/resources/legal links, and copyright
 - **Classes:** Section: `border-t border-border bg-background px-6 py-12`; Links: `text-text-secondary hover:text-text-primary`
 - **Usage:** Bottom of landing page
+
+### DashboardPage
+- **File:** `apps/web/src/app/dashboard/page.tsx`
+- **Purpose:** Dashboard home with welcome message, prompt box, recent projects/videos, generation status, and usage summary
+- **Classes:** Prompt input: `bg-surface/80 backdrop-blur-md border-border` (glassmorphism); Cards: `rounded-2xl border border-border bg-surface p-6`
+- **Usage:** Main dashboard page after login
+
+### ProjectList
+- **File:** `apps/web/src/components/projects/ProjectList.tsx`
+- **Purpose:** Grid of project cards with name, script/video counts, and updated date
+- **Classes:** Card: `rounded-2xl border border-border bg-surface p-6`; Hover: `hover:border-accent/30 hover:bg-surface-hover`
+- **Usage:** Projects page, shows empty state or project grid
+
+### CreateProjectButton
+- **File:** `apps/web/src/components/projects/CreateProjectButton.tsx`
+- **Purpose:** Button to create new project with inline name input form
+- **Classes:** Button: `bg-accent text-accent-foreground rounded-md px-4 py-2`; Input: `border border-border bg-surface rounded-md px-3 py-2`
+- **Usage:** Projects page header
+
+### ProjectDetailPage
+- **File:** `apps/web/src/app/projects/[id]/page.tsx`
+- **Purpose:** Project detail view with scripts, videos, and quick actions
+- **Classes:** Cards: `rounded-2xl border border-border bg-surface p-6`; CTA: `bg-accent text-accent-foreground rounded-md px-4 py-2`
+- **Usage:** Individual project page at /projects/[id]
+
+### ChatInput
+- **File:** `apps/web/src/components/chat/ChatInput.tsx`
+- **Purpose:** Chat message input with auto-resizing textarea and send button
+- **Classes:** Container: `rounded-xl border border-border bg-surface p-3`; Send: `bg-accent text-accent-foreground rounded-md px-4 py-2`
+- **Usage:** Bottom of chat window
+
+### MessageList
+- **File:** `apps/web/src/components/chat/MessageList.tsx`
+- **Purpose:** Scrollable list of chat messages with user/assistant styling
+- **Classes:** User message: `bg-accent text-accent-foreground rounded-2xl`; Assistant message: `bg-surface border border-border rounded-2xl`
+- **Usage:** Main area of chat window
+
+### ChatWindow
+- **File:** `apps/web/src/components/chat/ChatWindow.tsx`
+- **Purpose:** Complete chat interface combining MessageList and ChatInput
+- **Classes:** Flex container with MessageList and ChatInput
+- **Usage:** Chat page at /projects/[id]/chat
+
+### ChatPage
+- **File:** `apps/web/src/app/projects/[id]/chat/page.tsx`
+- **Purpose:** Chat page with conversation list and active chat window
+- **Classes:** Header: `border-b border-border px-6 py-4`; Full height layout
+- **Usage:** AI script assistant at /projects/[id]/chat
+
+### SceneCard
+- **File:** `apps/web/src/components/scenes/SceneCard.tsx`
+- **Purpose:** Compact scene preview card with text, duration, and emotion/style badges
+- **Classes:** Card: `rounded-xl border p-4`; Active: `border-accent bg-accent/5`; Hover: `hover:border-accent/30 hover:bg-surface-hover`
+- **Usage:** Left panel of scene editor
+
+### SceneDetail
+- **File:** `apps/web/src/components/scenes/SceneDetail.tsx`
+- **Purpose:** Scene editing form with text, duration, emotion, speaking style, gesture, and pose controls
+- **Classes:** Form inputs: `rounded-lg border border-border bg-surface px-3 py-2`; Save: `bg-accent text-accent-foreground rounded-md px-4 py-2`
+- **Usage:** Right panel of scene editor
+
+### SceneEditor
+- **File:** `apps/web/src/components/scenes/SceneEditor.tsx`
+- **Purpose:** Complete scene editor with card list and detail panel
+- **Classes:** Card list: `w-64 shrink-0 overflow-y-auto`; Detail panel: `flex-1 rounded-2xl border border-border bg-surface p-4`
+- **Usage:** Script breakdown and scene editing interface

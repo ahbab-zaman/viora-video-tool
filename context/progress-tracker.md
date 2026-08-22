@@ -7,9 +7,9 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** Phase 2 — Landing Page
-**Last completed:** 14 Final CTA + Footer
-**Next:** 15 Sidebar navigation (Phase 3 — Dashboard Shell)
+**Phase:** Phase 6 — Scene Generation
+**Last completed:** 23 Scene editor UI
+**Next:** 24 Upload UI + validation (Phase 7 — Presenter Photo Upload)
 
 ---
 
@@ -37,24 +37,24 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 3 — Dashboard Shell
 
-- [ ] 15 Sidebar navigation
-- [ ] 16 Dashboard home (welcome, create prompt, recent projects, recent videos, generation status, usage)
+- [x] 15 Sidebar navigation
+- [x] 16 Dashboard home (welcome, create prompt, recent projects, recent videos, generation status, usage)
 
 ### Phase 4 — Projects
 
-- [ ] 17 Create/list/view projects
-- [ ] 18 Project detail page
+- [x] 17 Create/list/view projects
+- [x] 18 Project detail page
 
 ### Phase 5 — AI Chat & Script Generation
 
-- [ ] 19 Chat UI
-- [ ] 20 Groq Compound integration
-- [ ] 21 Conversational script editing
+- [x] 19 Chat UI
+- [x] 20 Groq Compound integration
+- [x] 21 Conversational script editing
 
 ### Phase 6 — Scene Generation
 
-- [ ] 22 Script → scenes breakdown
-- [ ] 23 Scene editor UI
+- [x] 22 Script → scenes breakdown
+- [x] 23 Scene editor UI
 
 ### Phase 7 — Presenter Photo Upload
 
