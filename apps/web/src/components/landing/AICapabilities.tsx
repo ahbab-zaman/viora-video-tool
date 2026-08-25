@@ -51,32 +51,46 @@ export function AICapabilities() {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <section className="bg-surface-secondary px-6 py-20">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-12 text-center">
-          <h2 className="text-2xl font-semibold text-text-primary">
-            Powered by AI
+    <section className="relative px-6 py-28">
+      {/* Subtle background glow */}
+      <div
+        className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[400px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/5 blur-[120px]"
+        aria-hidden="true"
+      />
+
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-16 text-center space-y-3">
+          <span className="text-xs font-semibold uppercase tracking-wider text-accent">
+            Core Technology
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-text-primary">
+            Powered by state-of-the-art AI
           </h2>
-          <p className="mt-3 text-text-secondary">
-            Everything you need to create professional presenter videos without
-            recording a single frame
+          <p className="mx-auto max-w-xl text-base text-text-secondary">
+            Everything you need to produce cinematic presenter videos without recording a single frame
           </p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {capabilities.map((cap, index) => (
             <motion.div
               key={cap.title}
-              className="rounded-2xl border border-border bg-surface p-6"
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
+              className="glass-card group relative rounded-3xl p-7 transition-all duration-300"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 25, scale: 0.97 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, margin: "-40px" }}
+              whileHover={shouldReduceMotion ? undefined : { y: -4, scale: 1.01 }}
+              transition={{
+                type: "spring",
+                stiffness: 220,
+                damping: 20,
+                delay: index * 0.06,
+              }}
             >
-              <span className="text-accent text-lg" aria-hidden="true">
-                {cap.icon}
-              </span>
-              <h3 className="mt-3 text-base font-semibold text-text-primary">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/[0.08] bg-surface-secondary/80 text-xl shadow-inner group-hover:border-accent/40 group-hover:bg-accent/10 transition-colors">
+                <span className="text-accent">{cap.icon}</span>
+              </div>
+              <h3 className="mt-5 text-lg font-semibold text-text-primary group-hover:text-accent transition-colors">
                 {cap.title}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-text-secondary">
@@ -89,3 +103,4 @@ export function AICapabilities() {
     </section>
   );
 }
+

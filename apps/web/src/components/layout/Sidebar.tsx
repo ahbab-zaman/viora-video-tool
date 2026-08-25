@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "motion/react";
 
 type NavItem = {
   label: string;
@@ -26,69 +27,92 @@ export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="fixed left-0 top-0 bottom-0 w-64 bg-surface border-r border-border flex flex-col">
-      <div className="p-6">
-        <Link href="/dashboard" className="flex items-center gap-2">
-          <span className="text-accent text-xl">✦</span>
-          <span className="text-text-primary font-semibold text-lg">
-            Viora
-          </span>
-        </Link>
+    <aside className="fixed left-0 top-0 bottom-0 z-40 w-64 bg-surface/80 border-r border-white/[0.06] backdrop-blur-xl flex flex-col justify-between">
+      <div>
+        <div className="p-6">
+          <Link href="/dashboard" className="flex items-center gap-2.5 group">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/15 border border-accent/30 text-accent transition-transform group-hover:scale-105">
+              <span className="text-lg">✦</span>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-text-primary font-bold text-lg tracking-tight group-hover:text-accent transition-colors">
+                Viora
+              </span>
+              <span className="text-[10px] uppercase font-semibold tracking-wider text-accent-soft">
+                Studio AI
+              </span>
+            </div>
+          </Link>
+        </div>
+
+        <nav className="px-3" aria-label="Main App Navigation">
+          <ul className="space-y-1.5">
+            {mainNavItems.map((item) => {
+              const isActive =
+                pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className={`relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
+                      isActive
+                        ? "bg-accent/15 text-accent-foreground font-semibold shadow-inner border border-accent/25"
+                        : "text-text-secondary hover:bg-surface-hover/70 hover:text-text-primary hover:translate-x-0.5"
+                    }`}
+                  >
+                    <span className={`text-base ${isActive ? "text-accent" : "text-text-muted"}`}>
+                      {item.icon}
+                    </span>
+                    <span>{item.label}</span>
+                    {isActive && (
+                      <motion.div
+                        layoutId="activeIndicator"
+                        className="absolute right-2.5 h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_#8b5cf6]"
+                      />
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
       </div>
 
-      <nav className="flex-1 px-3">
-        <ul className="space-y-1">
-          {mainNavItems.map((item) => {
-            const isActive =
-              pathname === item.href || pathname.startsWith(item.href + "/");
-            return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                    isActive
-                      ? "bg-accent/10 text-accent"
-                      : "text-text-secondary hover:bg-surface-hover hover:text-text-primary"
-                  }`}
-                >
-                  <span className="text-base">{item.icon}</span>
-                  <span>{item.label}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      <div className="space-y-3">
+        <div className="px-3 py-2 border-t border-white/[0.06]">
+          <ul className="space-y-1">
+            {bottomNavItems.map((item) => {
+              const isActive = pathname === item.href;
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className={`flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm font-medium transition-colors ${
+                      isActive
+                        ? "bg-accent/15 text-accent font-semibold border border-accent/25"
+                        : "text-text-secondary hover:bg-surface-hover/70 hover:text-text-primary"
+                    }`}
+                  >
+                    <span className="text-base text-text-muted">{item.icon}</span>
+                    <span>{item.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
 
-      <div className="px-3 py-2 border-t border-border">
-        <ul className="space-y-1">
-          {bottomNavItems.map((item) => {
-            const isActive = pathname === item.href;
-            return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                    isActive
-                      ? "bg-accent/10 text-accent"
-                      : "text-text-secondary hover:bg-surface-hover hover:text-text-primary"
-                  }`}
-                >
-                  <span className="text-base">{item.icon}</span>
-                  <span>{item.label}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-
-      <div className="p-4 border-t border-border">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-accent/20 flex items-center justify-center">
-            <span className="text-accent text-sm font-medium">U</span>
+        <div className="p-4 border-t border-white/[0.06] bg-surface-secondary/40">
+          <div className="flex items-center gap-3">
+            <div className="relative flex h-9 w-9 items-center justify-center rounded-full bg-accent/20 border border-accent/30">
+              <span className="text-accent text-sm font-semibold">U</span>
+              <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-success ring-2 ring-background" />
+            </div>
+            <div className="flex flex-col truncate">
+              <span className="text-text-primary text-sm font-medium truncate">Workspace</span>
+              <span className="text-text-muted text-[11px] truncate">Pro Plan</span>
+            </div>
           </div>
-          <span className="text-text-secondary text-sm truncate">User</span>
         </div>
       </div>
     </aside>

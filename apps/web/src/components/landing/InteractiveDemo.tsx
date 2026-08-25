@@ -27,7 +27,7 @@ const steps: Step[] = [
   {
     icon: "🧑",
     label: "Presenter",
-    description: "Photo becomes a talking head",
+    description: "Photo becomes talking head",
   },
   {
     icon: "🎬",
@@ -40,14 +40,17 @@ export function InteractiveDemo() {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <section className="bg-surface-secondary px-6 py-20">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-12 text-center">
-          <h2 className="text-2xl font-semibold text-text-primary">
+    <section className="relative px-6 py-24 border-y border-white/[0.04] bg-surface-secondary/40 backdrop-blur-sm">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-16 text-center space-y-3">
+          <span className="text-xs font-semibold uppercase tracking-wider text-accent">
+            Seamless Workflow
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-text-primary">
             From prompt to video in minutes
           </h2>
-          <p className="mt-3 text-text-secondary">
-            See how Viora transforms your idea into a presenter video
+          <p className="mx-auto max-w-xl text-base text-text-secondary">
+            See how Viora transforms your simple idea into an ultra-realistic presenter video
           </p>
         </div>
 
@@ -55,18 +58,26 @@ export function InteractiveDemo() {
           {steps.map((step, index) => (
             <motion.div
               key={step.label}
-              className="flex items-center gap-2 md:flex-col md:items-center md:gap-3"
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
+              className="flex w-full items-center justify-between gap-3 md:w-auto md:flex-col md:items-center md:gap-4"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 24, scale: 0.96 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{
+                type: "spring",
+                stiffness: 240,
+                damping: 22,
+                delay: index * 0.08,
+              }}
             >
-              <div className="flex items-center gap-3 md:flex-col md:items-center md:gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface text-lg">
+              <div className="flex items-center gap-4 md:flex-col md:items-center md:gap-3 group">
+                <motion.div
+                  className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/[0.08] bg-surface/80 text-xl shadow-lg backdrop-blur-md transition-all duration-300 group-hover:border-accent/40 group-hover:bg-surface-hover group-hover:shadow-[0_0_20px_rgba(139,92,246,0.2)]"
+                  whileHover={{ y: -3, scale: 1.05 }}
+                >
                   {step.icon}
-                </div>
+                </motion.div>
                 <div className="text-left md:text-center">
-                  <p className="text-sm font-medium text-text-primary">
+                  <p className="text-sm font-semibold text-text-primary group-hover:text-accent transition-colors">
                     {step.label}
                   </p>
                   <p className="mt-0.5 text-xs text-text-muted">
@@ -74,21 +85,24 @@ export function InteractiveDemo() {
                   </p>
                 </div>
               </div>
+
               {index < steps.length - 1 && (
-                <svg
-                  className="h-4 w-4 shrink-0 text-text-muted md:mt-1 md:h-4 md:w-4 md:rotate-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M9 5l7 7-7 7"
-                  />
-                </svg>
+                <div className="hidden md:flex items-center justify-center pt-3 text-white/20">
+                  <svg
+                    className="h-5 w-5 animate-pulse text-accent/40"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M9 5l7 7-7 7"
+                    />
+                  </svg>
+                </div>
               )}
             </motion.div>
           ))}
@@ -97,3 +111,4 @@ export function InteractiveDemo() {
     </section>
   );
 }
+

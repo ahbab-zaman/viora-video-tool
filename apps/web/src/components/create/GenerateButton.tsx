@@ -58,20 +58,24 @@ export function GenerateButton() {
   return (
     <div className="flex items-center gap-3">
       {error && (
-        <p className="text-xs text-error">{error}</p>
+        <p className="text-xs text-error font-medium">{error}</p>
       )}
       <motion.button
         type="button"
         onClick={handleGenerate}
         disabled={!canGenerate || isGenerating}
-        className="flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-all hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+        className={`relative flex items-center gap-2.5 rounded-xl px-5 py-2.5 text-sm font-semibold text-accent-foreground transition-all duration-200 ${
+          canGenerate && !isGenerating
+            ? "bg-accent btn-accent-glow hover:bg-accent-hover cursor-pointer"
+            : "bg-surface-secondary border border-white/[0.08] text-text-muted cursor-not-allowed opacity-60"
+        }`}
         whileHover={shouldReduceMotion || !canGenerate || isGenerating ? undefined : { scale: 1.02 }}
-        whileTap={shouldReduceMotion || !canGenerate || isGenerating ? undefined : { scale: 0.98 }}
+        whileTap={shouldReduceMotion || !canGenerate || isGenerating ? undefined : { scale: 0.97 }}
         animate={
           isGenerating
             ? shouldReduceMotion
               ? undefined
-              : { boxShadow: ["0 0 0 0 rgba(99, 102, 241, 0)", "0 0 0 8px rgba(99, 102, 241, 0.15)", "0 0 0 0 rgba(99, 102, 241, 0)"] }
+              : { boxShadow: ["0 0 0 0 rgba(139, 92, 246, 0)", "0 0 0 10px rgba(139, 92, 246, 0.2)", "0 0 0 0 rgba(139, 92, 246, 0)"] }
             : undefined
         }
         transition={isGenerating ? { duration: 1.5, repeat: Infinity } : undefined}
@@ -79,11 +83,11 @@ export function GenerateButton() {
         {isGenerating ? (
           <>
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-accent-foreground border-t-transparent" />
-            <span>Generating...</span>
+            <span>Generating Video...</span>
           </>
         ) : (
           <>
-            <span aria-hidden="true">✦</span>
+            <span className="text-base text-accent-soft" aria-hidden="true">✦</span>
             <span>Generate Video</span>
           </>
         )}
@@ -91,3 +95,4 @@ export function GenerateButton() {
     </div>
   );
 }
+

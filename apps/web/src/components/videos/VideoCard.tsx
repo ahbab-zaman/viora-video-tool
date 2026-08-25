@@ -77,28 +77,28 @@ export function VideoCard({ video, onDeleted, onDuplicated }: VideoCardProps) {
   }
 
   return (
-    <div className="group relative rounded-2xl border border-border bg-surface transition-all hover:border-accent/30 hover:bg-surface-hover">
+    <div className="glass-card group relative overflow-hidden rounded-3xl transition-all duration-300">
       <a
         href={video.cloudinaryUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="block"
+        className="block overflow-hidden rounded-t-3xl"
       >
-        <div className="relative aspect-video overflow-hidden rounded-t-2xl bg-surface-secondary">
+        <div className="relative aspect-video overflow-hidden bg-surface-secondary/80">
           {video.thumbnailUrl ? (
             <img
               src={video.thumbnailUrl}
               alt={video.title}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
             />
           ) : (
             <div className="flex h-full items-center justify-center">
-              <span className="text-3xl text-text-muted" aria-hidden="true">
+              <span className="text-3xl text-text-muted transition-transform group-hover:scale-110 group-hover:text-accent" aria-hidden="true">
                 ▶
               </span>
             </div>
           )}
-          <div className="absolute bottom-2 right-2 rounded bg-black/70 px-1.5 py-0.5 text-xs text-white">
+          <div className="absolute bottom-2.5 right-2.5 rounded-lg border border-white/[0.1] bg-black/70 px-2 py-0.5 text-[11px] font-medium text-white/90 backdrop-blur-md">
             {formatDuration(video.duration)}
           </div>
         </div>
@@ -107,10 +107,10 @@ export function VideoCard({ video, onDeleted, onDuplicated }: VideoCardProps) {
       <div className="p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-sm font-medium text-text-primary">
+            <h3 className="truncate text-sm font-semibold text-text-primary group-hover:text-accent transition-colors">
               {video.title}
             </h3>
-            <p className="mt-0.5 text-xs text-text-muted">
+            <p className="mt-0.5 text-xs text-text-muted truncate">
               {video.project.name} · {formatDate(video.createdAt)}
             </p>
           </div>
@@ -119,7 +119,7 @@ export function VideoCard({ video, onDeleted, onDuplicated }: VideoCardProps) {
             <button
               type="button"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="rounded p-1 text-text-muted transition-colors hover:bg-surface-secondary hover:text-text-primary"
+              className="rounded-lg p-1.5 text-text-muted transition-colors hover:bg-surface-secondary hover:text-text-primary"
               aria-label="Video actions"
             >
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -135,17 +135,17 @@ export function VideoCard({ video, onDeleted, onDuplicated }: VideoCardProps) {
                     onClick={() => setIsMenuOpen(false)}
                   />
                   <motion.div
-                    className="absolute right-0 top-full z-20 mt-1 w-40 rounded-xl border border-border bg-surface py-1 shadow-lg"
+                    className="absolute right-0 top-full z-20 mt-1 w-44 rounded-2xl border border-white/[0.08] bg-surface/95 p-1.5 shadow-2xl backdrop-blur-xl"
                     initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.95, y: -4 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.95, y: -4 }}
-                    transition={{ duration: 0.15 }}
+                    transition={{ type: "spring", stiffness: 350, damping: 25 }}
                   >
                     <a
                       href={video.cloudinaryUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex w-full items-center gap-2 px-3 py-2 text-sm text-text-primary hover:bg-surface-hover"
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-text-primary transition-colors hover:bg-surface-hover hover:text-accent"
                       onClick={() => setIsMenuOpen(false)}
                     >
                       Watch
@@ -153,7 +153,7 @@ export function VideoCard({ video, onDeleted, onDuplicated }: VideoCardProps) {
                     <a
                       href={video.cloudinaryUrl}
                       download
-                      className="flex w-full items-center gap-2 px-3 py-2 text-sm text-text-primary hover:bg-surface-hover"
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-text-primary transition-colors hover:bg-surface-hover hover:text-accent"
                       onClick={() => setIsMenuOpen(false)}
                     >
                       Download
@@ -162,7 +162,7 @@ export function VideoCard({ video, onDeleted, onDuplicated }: VideoCardProps) {
                       type="button"
                       onClick={handleDuplicate}
                       disabled={isDuplicating || isDuplicated}
-                      className="flex w-full items-center gap-2 px-3 py-2 text-sm text-text-primary hover:bg-surface-hover disabled:opacity-50"
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-text-primary transition-colors hover:bg-surface-hover disabled:opacity-50"
                     >
                       <AnimatePresence mode="wait">
                         {isDuplicating ? (

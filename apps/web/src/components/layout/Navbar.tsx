@@ -33,11 +33,15 @@ export function Navbar() {
   }
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
+    <header className="fixed top-0 left-0 right-0 z-50 border-b border-white/[0.06] bg-background/70 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-        <Link href="/" className="flex items-center gap-2">
-          <span className="text-accent text-xl">✦</span>
-          <span className="text-text-primary text-lg font-bold">Viora</span>
+        <Link href="/" className="flex items-center gap-2.5 group">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/15 border border-accent/30 text-accent transition-transform group-hover:scale-105">
+            <span className="text-base">✦</span>
+          </div>
+          <span className="text-text-primary text-lg font-bold tracking-tight group-hover:text-accent transition-colors">
+            Viora
+          </span>
         </Link>
 
         <nav className="hidden md:block" aria-label="Main navigation">
@@ -46,7 +50,7 @@ export function Navbar() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="text-sm font-medium text-text-secondary transition-colors hover:text-text-primary"
+                  className="text-sm font-medium text-text-secondary transition-colors hover:text-text-primary hover:text-accent-soft"
                 >
                   {item.label}
                 </Link>
@@ -60,7 +64,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="rounded-md p-2 text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary"
+            className="rounded-xl border border-white/[0.06] p-2 text-text-secondary transition-all hover:border-white/[0.12] hover:bg-surface-hover hover:text-text-primary"
             aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
           >
             {theme === "dark" ? (
@@ -80,7 +84,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
-                className="flex items-center gap-2 rounded-md p-1 text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary"
+                className="flex items-center gap-2 rounded-full p-0.5 border border-white/[0.08] transition-all hover:border-accent/40"
                 aria-expanded={userMenuOpen}
                 aria-label="User menu"
               >
@@ -88,11 +92,11 @@ export function Navbar() {
                   <img
                     src={user.image}
                     alt={user.name || "User"}
-                    className="h-7 w-7 rounded-full"
+                    className="h-8 w-8 rounded-full"
                   />
                 ) : (
-                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-accent/20">
-                    <span className="text-accent text-xs font-medium">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent/20 border border-accent/30">
+                    <span className="text-accent text-xs font-semibold">
                       {getUserInitial(user?.name)}
                     </span>
                   </div>
@@ -107,42 +111,44 @@ export function Navbar() {
                       onClick={() => setUserMenuOpen(false)}
                     />
                     <motion.div
-                      className="absolute right-0 top-full z-20 mt-2 w-56 rounded-xl border border-border bg-surface py-1 shadow-lg"
-                      initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.95, y: -4 }}
+                      className="absolute right-0 top-full z-20 mt-2 w-60 rounded-2xl border border-white/[0.08] bg-surface/90 p-1.5 shadow-2xl backdrop-blur-xl"
+                      initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.95, y: -6 }}
                       animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.95, y: -4 }}
-                      transition={{ duration: 0.15 }}
+                      exit={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.95, y: -6 }}
+                      transition={{ type: "spring", stiffness: 350, damping: 25 }}
                     >
-                      <div className="border-b border-border px-4 py-3">
-                        <p className="text-sm font-medium text-text-primary truncate">
+                      <div className="border-b border-white/[0.06] px-3.5 py-3">
+                        <p className="text-sm font-semibold text-text-primary truncate">
                           {user?.name || "User"}
                         </p>
                         <p className="text-xs text-text-muted truncate">
                           {user?.email}
                         </p>
                       </div>
-                      <Link
-                        href="/dashboard"
-                        className="flex w-full items-center gap-2 px-4 py-2 text-sm text-text-primary hover:bg-surface-hover"
-                        onClick={() => setUserMenuOpen(false)}
-                      >
-                        Dashboard
-                      </Link>
-                      <Link
-                        href="/settings"
-                        className="flex w-full items-center gap-2 px-4 py-2 text-sm text-text-primary hover:bg-surface-hover"
-                        onClick={() => setUserMenuOpen(false)}
-                      >
-                        Settings
-                      </Link>
-                      <div className="border-t border-border" />
+                      <div className="py-1 space-y-0.5">
+                        <Link
+                          href="/dashboard"
+                          className="flex w-full items-center gap-2 rounded-xl px-3.5 py-2 text-sm text-text-primary transition-colors hover:bg-surface-hover hover:text-accent"
+                          onClick={() => setUserMenuOpen(false)}
+                        >
+                          Dashboard
+                        </Link>
+                        <Link
+                          href="/settings"
+                          className="flex w-full items-center gap-2 rounded-xl px-3.5 py-2 text-sm text-text-primary transition-colors hover:bg-surface-hover hover:text-accent"
+                          onClick={() => setUserMenuOpen(false)}
+                        >
+                          Settings
+                        </Link>
+                      </div>
+                      <div className="border-t border-white/[0.06] my-1" />
                       <button
                         type="button"
                         onClick={() => {
                           setUserMenuOpen(false);
                           signOut({ callbackUrl: "/" });
                         }}
-                        className="flex w-full items-center gap-2 px-4 py-2 text-sm text-text-primary hover:bg-surface-hover"
+                        className="flex w-full items-center gap-2 rounded-xl px-3.5 py-2 text-sm text-error transition-colors hover:bg-error/10"
                       >
                         Sign out
                       </button>
@@ -153,7 +159,7 @@ export function Navbar() {
             </div>
           ) : (
             /* Login / Start Creating */
-            <>
+            <div className="flex items-center gap-2">
               <Link
                 href="/login"
                 className="px-4 py-2 text-sm font-medium text-text-secondary transition-colors hover:text-text-primary"
@@ -162,11 +168,11 @@ export function Navbar() {
               </Link>
               <Link
                 href="/login?callbackUrl=/dashboard"
-                className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover"
+                className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground btn-accent-glow transition-all hover:bg-accent-hover active:scale-95"
               >
-                Start Creating
+                Start Creating ✦
               </Link>
-            </>
+            </div>
           )}
         </div>
 

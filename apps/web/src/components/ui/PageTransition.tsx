@@ -5,18 +5,26 @@ import { motion, useReducedMotion } from "motion/react";
 
 type PageTransitionProps = {
   children: ReactNode;
+  className?: string;
 };
 
-export function PageTransition({ children }: PageTransitionProps) {
+export function PageTransition({ children, className = "" }: PageTransitionProps) {
   const shouldReduceMotion = useReducedMotion();
 
   return (
     <motion.div
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, ease: "easeOut" }}
+      className={className}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 10, scale: 0.99 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{
+        type: "spring",
+        stiffness: 260,
+        damping: 24,
+        mass: 0.8,
+      }}
     >
       {children}
     </motion.div>
   );
 }
+

@@ -7,24 +7,39 @@ type ScrollRevealProps = {
   children: ReactNode;
   className?: string;
   delay?: number;
+  direction?: "up" | "down" | "none";
 };
 
 export function ScrollReveal({
   children,
-  className,
+  className = "",
   delay = 0,
+  direction = "up",
 }: ScrollRevealProps) {
   const shouldReduceMotion = useReducedMotion();
+
+  const yOffset = direction === "up" ? 24 : direction === "down" ? -24 : 0;
 
   return (
     <motion.div
       className={className}
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.5, delay, ease: "easeOut" }}
+      initial={
+        shouldReduceMotion
+          ? false
+          : { opacity: 0, y: yOffset, scale: 0.98 }
+      }
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{
+        type: "spring",
+        stiffness: 220,
+        damping: 22,
+        mass: 0.9,
+        delay,
+      }}
     >
       {children}
     </motion.div>
   );
 }
+
