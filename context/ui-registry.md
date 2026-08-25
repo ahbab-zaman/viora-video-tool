@@ -168,6 +168,7 @@ After building any component — update this file with the component name, file 
 - **Purpose:** Button to create new project with inline name input form
 - **Classes:** Button: `bg-accent text-accent-foreground rounded-md px-4 py-2`; Input: `border border-border bg-surface rounded-md px-3 py-2`
 - **Usage:** Projects page header
+- **Animation:** Create button: "Create" → "Creating..." (spinner) → "Created" (checkmark, auto-revert after 1.2s)
 
 ### ProjectDetailPage
 - **File:** `apps/web/src/app/projects/[id]/page.tsx`
@@ -180,6 +181,7 @@ After building any component — update this file with the component name, file 
 - **Purpose:** Chat message input with auto-resizing textarea and send button
 - **Classes:** Container: `rounded-xl border border-border bg-surface p-3`; Send: `bg-accent text-accent-foreground rounded-md px-4 py-2`
 - **Usage:** Bottom of chat window
+- **Animation:** Send button: "Send" → "Thinking..." (spinner) → "Sent" (checkmark, auto-revert after 1s)
 
 ### MessageList
 - **File:** `apps/web/src/components/chat/MessageList.tsx`
@@ -210,6 +212,7 @@ After building any component — update this file with the component name, file 
 - **Purpose:** Scene editing form with text, duration, emotion, speaking style, gesture, and pose controls
 - **Classes:** Form inputs: `rounded-lg border border-border bg-surface px-3 py-2`; Save: `bg-accent text-accent-foreground rounded-md px-4 py-2`
 - **Usage:** Right panel of scene editor
+- **Animation:** Save button: "Save changes" → "Saving..." (spinner) → "Saved" (checkmark, auto-revert after 1.5s)
 
 ### SceneEditor
 - **File:** `apps/web/src/components/scenes/SceneEditor.tsx`
@@ -222,6 +225,7 @@ After building any component — update this file with the component name, file 
 - **Purpose:** Presenter photo upload with drag-and-drop, preview, and validation
 - **Classes:** Dropzone: `rounded-2xl border-2 border-dashed p-8`; Preview: `rounded-2xl border border-border`; Drag active: `border-accent bg-accent/5`
 - **Usage:** Upload presenter photo for video generation
+- **Animation:** Upload overlay fade in, success checkmark spring animation (scale + fade), auto-revert after 2s
 
 ### CreateWorkspace
 - **File:** `apps/web/src/components/create/CreateWorkspace.tsx`
@@ -240,6 +244,7 @@ After building any component — update this file with the component name, file 
 - **Purpose:** AI assistant chat panel with lazy conversation creation
 - **Classes:** Container: `flex h-full flex-col`; Input: same pattern as ChatInput
 - **Usage:** Left panel of CreateWorkspace
+- **Animation:** Send button: "Send" → "Thinking..." (spinner) → "Sent" (checkmark, auto-revert after 1s)
 
 ### VideoCanvas
 - **File:** `apps/web/src/components/create/VideoCanvas.tsx`
@@ -258,6 +263,7 @@ After building any component — update this file with the component name, file 
 - **Purpose:** Tabbed Script/Scene panel below the three-panel workspace — Script tab shows full script text, Scenes tab shows selectable scene list with inline editing (text, duration, emotion, speaking style, gesture, pose)
 - **Classes:** Container: `h-64 border-t border-border bg-surface-secondary`; Tabs: `border-b-2 border-accent text-accent`; Scene list: `w-56 shrink-0 overflow-y-auto border-r border-border`; Scene card active: `border-accent bg-accent/5`; Scene card hover: `hover:border-accent/30 hover:bg-surface-hover`; Detail form inputs: `rounded-lg border border-border bg-surface`; Save: `bg-accent text-accent-foreground rounded-md`
 - **Usage:** Bottom strip of CreateWorkspace when script or scenes exist
+- **Animation:** Save button: "Save changes" → "Saving..." (spinner) → "Saved" (checkmark, auto-revert after 1.5s)
 
 ### GenerateButton
 - **File:** `apps/web/src/components/create/GenerateButton.tsx`
@@ -283,6 +289,7 @@ After building any component — update this file with the component name, file 
 - **Purpose:** Video card with thumbnail, title, project, date, duration badge, and context menu (watch, download, duplicate, delete)
 - **Classes:** Card: `rounded-2xl border border-border bg-surface`; Hover: `hover:border-accent/30 hover:bg-surface-hover`; Duration badge: `rounded bg-black/70 px-1.5 py-0.5 text-xs text-white`; Menu: `absolute right-0 top-full z-20 w-40 rounded-xl border border-border bg-surface shadow-lg`
 - **Usage:** Video grid items in Video Library
+- **Animation:** Menu entrance (scale + fade), Duplicate button: "Duplicate" → "Duplicating..." (spinner) → "Duplicated" (checkmark, auto-revert after 1.5s)
 
 ### VideoGrid
 - **File:** `apps/web/src/components/videos/VideoGrid.tsx`
