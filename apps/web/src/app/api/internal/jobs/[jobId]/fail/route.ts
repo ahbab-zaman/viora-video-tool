@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { publishJobProgress } from "@/lib/pubsub";
 
 export async function POST(
   req: NextRequest,
@@ -53,6 +54,13 @@ export async function POST(
         status: "failed",
         message: errorMessage || "Unknown error",
       },
+    });
+
+    await publishJobProgress({
+      jobId,
+      status: "failed",
+      error: errorMessage,
+      timestamp: Date.now(),
     });
 
     return NextResponse.json({ success: true });

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { publishJobProgress } from "@/lib/pubsub";
 import type { GenerationJobStatus } from "@viora/shared-types";
 
 const VALID_STATUSES: GenerationJobStatus[] = [
@@ -57,6 +58,12 @@ export async function POST(
     await prisma.generationJob.update({
       where: { id: jobId },
       data: updateData,
+    });
+
+    await publishJobProgress({
+      jobId,
+      status,
+      timestamp: Date.now(),
     });
 
     return NextResponse.json({ success: true });

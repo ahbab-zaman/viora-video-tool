@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { publishJobProgress } from "@/lib/pubsub";
 
 export async function POST(
   req: NextRequest,
@@ -43,6 +44,14 @@ export async function POST(
         data: { status: "ready" },
       });
     }
+
+    await publishJobProgress({
+      jobId,
+      status: "completed",
+      videoUrl,
+      videoId,
+      timestamp: Date.now(),
+    });
 
     return NextResponse.json({ success: true });
   } catch (error) {

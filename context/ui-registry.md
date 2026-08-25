@@ -228,6 +228,11 @@ After building any component — update this file with the component name, file 
 
 ### GenerationPage
 - **File:** `apps/web/src/app/generation/[jobId]/page.tsx`
-- **Purpose:** Generation progress page showing pipeline steps (script → voice → avatar → render → upload), completion state with next actions, failure state with retry guidance
-- **Classes:** Pipeline step done: `bg-success/10 text-success`; Current: `bg-accent/10 text-accent`; Pending: `bg-surface-secondary text-text-muted`; Card: `rounded-2xl border border-border bg-surface p-6`
+- **Purpose:** Server component that loads job data and renders GenerationProgress
 - **Usage:** `/generation/[jobId]` — redirected to after GenerateVideo click
+
+### GenerationProgress
+- **File:** `apps/web/src/components/generation/GenerationProgress.tsx`
+- **Purpose:** Client component with real-time SSE subscription for pipeline progress; updates step indicators live, shows completion with video link, failure with error details
+- **Classes:** Pipeline step done: `bg-success/10 text-success`; Current: `bg-accent/10 text-accent`; Pending: `bg-surface-secondary text-text-muted`; Spinner: `animate-spin rounded-full border-2 border-accent border-t-transparent`
+- **Usage:** Renders inside GenerationPage, subscribes to `/api/jobs/[jobId]/progress` SSE endpoint

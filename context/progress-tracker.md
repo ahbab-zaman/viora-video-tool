@@ -7,9 +7,9 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** Phase 9 — Generation Pipeline (Worker)
-**Last completed:** 34 upload_video (Cloudinary)
-**Next:** 35 SSE/WebSocket progress channel
+**Phase:** Phase 10 — Generation Screen (Frontend)
+**Last completed:** 36 Pipeline progress UI
+**Next:** 37 Continue Working (background job)
 
 ---
 
@@ -74,11 +74,11 @@ Update this file after every completed feature. Any AI agent reading this should
 - [x] 32 generate_avatar (SadTalker)
 - [x] 33 render_video (FFmpeg)
 - [x] 34 upload_video (Cloudinary)
-- [ ] 35 SSE/WebSocket progress channel
+- [x] 35 SSE/WebSocket progress channel
 
 ### Phase 10 — Generation Screen
 
-- [ ] 36 Pipeline progress UI
+- [x] 36 Pipeline progress UI
 - [ ] 37 Continue Working (background job)
 - [ ] 38 Failure state + retry
 
