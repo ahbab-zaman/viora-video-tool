@@ -8,8 +8,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 10 — Generation Screen (Frontend)
-**Last completed:** 36 Pipeline progress UI
-**Next:** 37 Continue Working (background job)
+**Last completed:** 38 Failure state + retry
+**Next:** 39 Video grid (Phase 11)
 
 ---
 
@@ -79,8 +79,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ### Phase 10 — Generation Screen
 
 - [x] 36 Pipeline progress UI
-- [ ] 37 Continue Working (background job)
-- [ ] 38 Failure state + retry
+- [x] 37 Continue Working (background job)
+- [x] 38 Failure state + retry
 
 ### Phase 11 — Video Library
 

@@ -150,9 +150,23 @@ export function GenerationProgress({
           <p className="mb-4 text-sm text-text-secondary">
             {error || "An unexpected error occurred during generation."}
           </p>
-          <p className="text-sm text-text-muted">
+          <p className="mb-4 text-sm text-text-muted">
             Your project and script are safe. You can try generating again.
           </p>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href={`/create?project=${projectId}`}
+              className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover"
+            >
+              Try again
+            </Link>
+            <Link
+              href={`/projects/${projectId}`}
+              className="rounded-md border border-border px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-surface-hover"
+            >
+              View project
+            </Link>
+          </div>
         </div>
       )}
 
