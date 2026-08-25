@@ -222,6 +222,12 @@ After building any component — update this file with the component name, file 
 
 ### GenerateButton
 - **File:** `apps/web/src/components/create/GenerateButton.tsx`
-- **Purpose:** Primary CTA to start video generation, disabled until all requirements are met
-- **Classes:** Button: `bg-accent text-accent-foreground rounded-lg px-5 py-2.5`
+- **Purpose:** Primary CTA to start video generation via server action, disabled until project, script, scenes, photo, and voice are set; shows inline error
+- **Classes:** Button: `bg-accent text-accent-foreground rounded-lg px-5 py-2.5`; Error: `text-xs text-error`
 - **Usage:** Header of CreateWorkspace
+
+### GenerationPage
+- **File:** `apps/web/src/app/generation/[jobId]/page.tsx`
+- **Purpose:** Generation progress page showing pipeline steps (script → voice → avatar → render → upload), completion state with next actions, failure state with retry guidance
+- **Classes:** Pipeline step done: `bg-success/10 text-success`; Current: `bg-accent/10 text-accent`; Pending: `bg-surface-secondary text-text-muted`; Card: `rounded-2xl border border-border bg-surface p-6`
+- **Usage:** `/generation/[jobId]` — redirected to after GenerateVideo click
