@@ -8,8 +8,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 9 — Generation Pipeline (Worker)
-**Last completed:** 29 Generate Video action → GenerationJob
-**Next:** 30 BullMQ queue wiring
+**Last completed:** 30 BullMQ queue wiring
+**Next:** 31 generate_voice (Piper)
 
 ---
 
@@ -70,7 +70,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 9 — Generation Pipeline (Worker)
 
-- [ ] 30 BullMQ queue wiring
+- [x] 30 BullMQ queue wiring
 - [ ] 31 generate_voice (Piper)
 - [ ] 32 generate_avatar (SadTalker)
 - [ ] 33 render_video (FFmpeg)

@@ -13,6 +13,8 @@
     "@auth/prisma-adapter": "^2.11.3",
     "@prisma/client": "^6.19.3",
     "@viora/shared-types": "workspace:*",
+    "bullmq": "^6.2.0",
+    "ioredis": "^6.0.0",
     "next": "16.3.1",
     "next-auth": "5.0.0-beta.32",
     "next-themes": "^0.4.6",

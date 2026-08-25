@@ -37,7 +37,7 @@ Living document. Every library used in the project must be listed here with its 
 | Library | Purpose |
 | --- | --- |
 | `fastapi` | Internal service framework (health checks only) |
-| `bullmq` (Python-compatible Redis consumer) | Consume jobs enqueued by the web app — **confirm exact Python BullMQ-compatible client before use**, since BullMQ is primarily a Node.js library; a Python-side consumer needs a package that speaks the same Redis protocol/format |
+| `bullmq` (Python-compatible Redis consumer) | Consume jobs enqueued by the web app — uses `redis-py` (async) to read from BullMQ's Redis lists directly |
 | `httpx` | Used by `callback_service.py` to report job status/results/failures back to `apps/web`'s internal API routes |
 | `cloudinary` (Python SDK) | Upload final rendered video |
 | `replicate` | Calls the Replicate-hosted avatar model (SadTalker) — send a photo + audio, receive back a generated video URL. No local model weights, no GPU on the worker machine. |

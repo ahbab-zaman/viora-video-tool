@@ -2,6 +2,8 @@
 
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { generationQueue } from "@/lib/queue";
+import type { GenerationJobPayload } from "@viora/shared-types";
 
 type StartGenerationInput = {
   projectId: string;
@@ -56,6 +58,21 @@ export async function startGeneration(input: StartGenerationInput) {
         userId: user.id,
         status: "queued",
       },
+    });
+
+    const payload: GenerationJobPayload = {
+      jobId: job.id,
+      projectId: input.projectId,
+      scriptId: input.scriptId,
+      userId: user.id,
+      presenterPhotoUrl: input.presenterPhotoUrl,
+      voiceId: input.voiceId,
+      speakingStyle: input.speakingStyle,
+      videoDuration: input.videoDuration,
+    };
+
+    await generationQueue.add("generate-video-v1", payload, {
+      jobId: job.id,
     });
 
     await prisma.usage.update({
