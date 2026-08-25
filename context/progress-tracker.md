@@ -8,8 +8,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 9 — Generation Pipeline (Worker)
-**Last completed:** 31 generate_voice (Piper)
-**Next:** 32 generate_avatar (SadTalker)
+**Last completed:** 32 generate_avatar (SadTalker)
+**Next:** 33 render_video (FFmpeg)
 
 ---
 
@@ -71,7 +71,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 - [x] 30 BullMQ queue wiring
 - [x] 31 generate_voice (Piper)
-- [ ] 32 generate_avatar (SadTalker)
+- [x] 32 generate_avatar (SadTalker)
 - [ ] 33 render_video (FFmpeg)
 - [ ] 34 upload_video (Cloudinary)
 - [ ] 35 SSE/WebSocket progress channel

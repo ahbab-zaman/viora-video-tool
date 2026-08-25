@@ -39,15 +39,15 @@ Living document. Every library used in the project must be listed here with its 
 | `fastapi` | Internal service framework (health checks only) |
 | `bullmq` (Python-compatible Redis consumer) | Consume jobs enqueued by the web app — uses `redis-py` (async) to read from BullMQ's Redis lists directly |
 | `httpx` | Used by `callback_service.py` to report job status/results/failures back to `apps/web`'s internal API routes |
-| `cloudinary` (Python SDK) | Upload final rendered video |
-| `replicate` | Calls the Replicate-hosted avatar model (SadTalker) — send a photo + audio, receive back a generated video URL. No local model weights, no GPU on the worker machine. |
+| `cloudinary` (Python SDK) | Upload intermediate files (audio, video segments) to Cloudinary for Replicate input URLs and final video storage |
+| `replicate` | Calls the Replicate-hosted avatar model (SadTalker) — send a photo + audio, receive back a generated video URL. No local model weights, no GPU on the worker machine. Uses model `lucataco/sadtalker`. |
 | `ffmpeg-python` or direct `subprocess` calls to the `ffmpeg` binary | Final video assembly — **confirm approach** |
 
 ### AI Vendor Integrations — confirm before use
 
 - **Groq Compound** — confirm official SDK (`groq` Python package vs. raw HTTP calls) and whether "Compound" refers to a specific model/endpoint name on Groq's API.
 - **Piper** — runs as a local CLI binary (`piper` executable), invoked via `subprocess` in `piper_service.py`. Requires `PIPER_BINARY` and `PIPER_MODELS_DIR` env vars. Models are `.onnx` files stored locally.
-- **Replicate (SadTalker)** — confirm the exact Replicate model identifier/version being called (Replicate model names/versions can change), and confirm expected input format (photo URL vs. base64, audio format) against Replicate's docs for that model before writing `replicate_service.py`.
+- **Replicate (SadTalker)** — uses model `lucataco/sadtalker` via the `replicate` Python package. Input: `source_image` (presenter photo URL) + `driven_audio` (audio URL). Audio files are uploaded to Cloudinary first to get URLs. Output: video file URL.
 
 ---
 

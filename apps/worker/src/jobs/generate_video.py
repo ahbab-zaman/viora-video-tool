@@ -6,6 +6,7 @@ from services.callback_service import (
     fetch_scenes,
 )
 from services.piper_service import generate_scene_audio
+from services.replicate_service import generate_scene_avatars
 from core.logging import get_logger
 
 logger = get_logger("jobs.generate_video")
@@ -16,6 +17,7 @@ async def handle_generate_video(payload: dict) -> None:
     script_id = payload["scriptId"]
     voice_id = payload.get("voiceId", "default")
     speaking_style = payload.get("speakingStyle", "normal")
+    presenter_photo_url = payload.get("presenterPhotoUrl", "")
 
     try:
         logger.info("[job:generate_video] Starting job %s", job_id)
@@ -57,7 +59,31 @@ async def handle_generate_video(payload: dict) -> None:
         )
 
         await report_status(job_id, "generating_avatar")
-        logger.info("[job:generate_video] Avatar generation step (placeholder)")
+
+        if not presenter_photo_url:
+            await report_fail(job_id, "No presenter photo URL provided")
+            return
+
+        avatar_results = await generate_scene_avatars(
+            scenes=scenes,
+            audio_results=audio_results,
+            presenter_photo_url=presenter_photo_url,
+            job_id=job_id,
+        )
+
+        failed_avatars = [r for r in avatar_results if not r["success"]]
+        if failed_avatars:
+            failed_ids = [str(r["order"]) for r in failed_avatars]
+            await report_fail(
+                job_id,
+                f"Avatar generation failed for scenes: {', '.join(failed_ids)}",
+            )
+            return
+
+        logger.info(
+            "[job:generate_video] Avatar generation complete for job %s",
+            job_id,
+        )
 
         await report_status(job_id, "rendering")
         logger.info("[job:generate_video] Video rendering step (placeholder)")
