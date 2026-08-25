@@ -7,9 +7,9 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** Phase 11 — Video Library
-**Last completed:** 41 Watch/download/delete/duplicate
-**Next:** 42 Templates page (Phase 12)
+**Phase:** Phase 14 — Premium UX & Animation Pass
+**Last completed:** 45 Human-readable error surfaces
+**Next:** 46 Motion for React pass
 
 ---
 
@@ -90,13 +90,13 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 12 — Templates & Settings
 
-- [ ] 42 Templates page
-- [ ] 43 Settings page
+- [x] 42 Templates page
+- [x] 43 Settings page
 
 ### Phase 13 — Usage Tracking & Error Handling
 
-- [ ] 44 Usage counters
-- [ ] 45 Human-readable error surfaces (all failure modes)
+- [x] 44 Usage counters
+- [x] 45 Human-readable error surfaces (all failure modes)
 
 ### Phase 14 — Premium UX & Animation Pass
 
