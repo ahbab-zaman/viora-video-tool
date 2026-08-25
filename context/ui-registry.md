@@ -177,3 +177,51 @@ After building any component — update this file with the component name, file 
 - **Purpose:** Complete scene editor with card list and detail panel
 - **Classes:** Card list: `w-64 shrink-0 overflow-y-auto`; Detail panel: `flex-1 rounded-2xl border border-border bg-surface p-4`
 - **Usage:** Script breakdown and scene editing interface
+
+### PhotoUpload
+- **File:** `apps/web/src/components/upload/PhotoUpload.tsx`
+- **Purpose:** Presenter photo upload with drag-and-drop, preview, and validation
+- **Classes:** Dropzone: `rounded-2xl border-2 border-dashed p-8`; Preview: `rounded-2xl border border-border`; Drag active: `border-accent bg-accent/5`
+- **Usage:** Upload presenter photo for video generation
+
+### CreateWorkspace
+- **File:** `apps/web/src/components/create/CreateWorkspace.tsx`
+- **Purpose:** Three-panel workspace layout composing AI Assistant, Video Canvas, and Settings panels
+- **Classes:** Container: `flex h-[calc(100vh-4rem)] flex-col`; Left panel: `w-80 shrink-0 border-r border-border`; Center: `flex-1`; Right panel: `w-72 shrink-0 border-l border-border`
+- **Usage:** Main workspace at `/create`
+
+### CreateWorkspaceProvider
+- **File:** `apps/web/src/components/create/CreateWorkspaceContext.tsx`
+- **Purpose:** React Context for shared workspace state (project, conversation, scenes, presenter photo, voice, style, duration)
+- **Classes:** N/A (context provider)
+- **Usage:** Wraps CreateWorkspace, consumed by all child panels
+
+### WorkspaceChat
+- **File:** `apps/web/src/components/create/WorkspaceChat.tsx`
+- **Purpose:** AI assistant chat panel with lazy conversation creation
+- **Classes:** Container: `flex h-full flex-col`; Input: same pattern as ChatInput
+- **Usage:** Left panel of CreateWorkspace
+
+### VideoCanvas
+- **File:** `apps/web/src/components/create/VideoCanvas.tsx`
+- **Purpose:** Presenter photo preview or empty state placeholder
+- **Classes:** Container: `flex h-full flex-col`; Photo: `rounded-2xl border border-border`; Empty: `flex flex-col items-center justify-center`
+- **Usage:** Center panel of CreateWorkspace
+
+### SettingsPanel
+- **File:** `apps/web/src/components/create/SettingsPanel.tsx`
+- **Purpose:** Presenter photo upload, voice selection, speaking style, and video duration controls
+- **Classes:** Voice button active: `border border-accent bg-accent/5 text-accent`; Select: `rounded-lg border border-border bg-surface`
+- **Usage:** Right panel of CreateWorkspace
+
+### ScenePanel
+- **File:** `apps/web/src/components/create/ScenePanel.tsx`
+- **Purpose:** Horizontal scrollable scene cards showing script breakdown below the three panels
+- **Classes:** Container: `border-t border-border bg-surface-secondary`; Card: `w-48 shrink-0 rounded-xl border border-border bg-surface p-3`
+- **Usage:** Bottom strip of CreateWorkspace when scenes exist
+
+### GenerateButton
+- **File:** `apps/web/src/components/create/GenerateButton.tsx`
+- **Purpose:** Primary CTA to start video generation, disabled until all requirements are met
+- **Classes:** Button: `bg-accent text-accent-foreground rounded-lg px-5 py-2.5`
+- **Usage:** Header of CreateWorkspace

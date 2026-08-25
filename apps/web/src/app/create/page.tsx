@@ -1,16 +1,16 @@
 import { AppShell } from "@/components/layout/AppShell";
+import { getOrCreateDraftProject } from "@/actions/workspace";
+import { CreateWorkspace } from "@/components/create/CreateWorkspace";
 
-export default function CreatePage() {
+export default async function CreatePage() {
+  const projectResult = await getOrCreateDraftProject();
+  const projectId = projectResult.success && projectResult.data
+    ? projectResult.data.id
+    : null;
+
   return (
     <AppShell>
-      <div className="space-y-6">
-        <h1 className="text-2xl font-semibold text-text-primary">
-          Create Video
-        </h1>
-        <p className="text-text-secondary">
-          Start creating your AI-powered video.
-        </p>
-      </div>
+      <CreateWorkspace projectId={projectId} conversationId={null} />
     </AppShell>
   );
 }

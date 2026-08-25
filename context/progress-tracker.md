@@ -7,9 +7,9 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** Phase 6 — Scene Generation
-**Last completed:** 23 Scene editor UI
-**Next:** 24 Upload UI + validation (Phase 7 — Presenter Photo Upload)
+**Phase:** Phase 8 — Create Video Workspace
+**Last completed:** 27 Three-panel workspace layout
+**Next:** 28 Script/Scene panel
 
 ---
 
@@ -58,13 +58,13 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 7 — Presenter Photo Upload
 
-- [ ] 24 Upload UI + validation
-- [ ] 25 Sharp resize/optimize
-- [ ] 26 Cloudinary upload + URL persistence
+- [x] 24 Upload UI + validation
+- [x] 25 Sharp resize/optimize
+- [x] 26 Cloudinary upload + URL persistence
 
 ### Phase 8 — Create Video Workspace
 
-- [ ] 27 Three-panel workspace layout
+- [x] 27 Three-panel workspace layout
 - [ ] 28 Script/Scene panel
 - [ ] 29 Generate Video action → GenerationJob
 
