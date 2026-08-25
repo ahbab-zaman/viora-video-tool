@@ -16,6 +16,8 @@ type Scene = {
 type WorkspaceState = {
   projectId: string | null;
   conversationId: string | null;
+  scriptId: string | null;
+  scriptContent: string;
   scenes: Scene[];
   presenterPhotoUrl: string | null;
   voiceId: string | null;
@@ -26,6 +28,8 @@ type WorkspaceState = {
 type WorkspaceContextValue = WorkspaceState & {
   setProjectId: (id: string) => void;
   setConversationId: (id: string) => void;
+  setScriptId: (id: string | null) => void;
+  setScriptContent: (content: string) => void;
   setScenes: (scenes: Scene[]) => void;
   setPresenterPhotoUrl: (url: string | null) => void;
   setVoiceId: (id: string | null) => void;
@@ -56,6 +60,8 @@ export function CreateWorkspaceProvider({
 }: ProviderProps) {
   const [projectId, setProjectId] = useState<string | null>(initialProjectId);
   const [conversationId, setConversationId] = useState<string | null>(initialConversationId);
+  const [scriptId, setScriptId] = useState<string | null>(null);
+  const [scriptContent, setScriptContent] = useState("");
   const [scenes, setScenes] = useState<Scene[]>([]);
   const [presenterPhotoUrl, setPresenterPhotoUrl] = useState<string | null>(null);
   const [voiceId, setVoiceId] = useState<string | null>(null);
@@ -75,6 +81,8 @@ export function CreateWorkspaceProvider({
       value={{
         projectId,
         conversationId,
+        scriptId,
+        scriptContent,
         scenes,
         presenterPhotoUrl,
         voiceId,
@@ -82,6 +90,8 @@ export function CreateWorkspaceProvider({
         videoDuration,
         setProjectId: handleSetProjectId,
         setConversationId: handleSetConversationId,
+        setScriptId,
+        setScriptContent,
         setScenes,
         setPresenterPhotoUrl,
         setVoiceId,

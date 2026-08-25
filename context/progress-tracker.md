@@ -7,9 +7,9 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** Phase 8 — Create Video Workspace
-**Last completed:** 27 Three-panel workspace layout
-**Next:** 28 Script/Scene panel
+**Phase:** Phase 9 — Generation Pipeline (Worker)
+**Last completed:** 29 Generate Video action → GenerationJob
+**Next:** 30 BullMQ queue wiring
 
 ---
 
@@ -65,8 +65,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ### Phase 8 — Create Video Workspace
 
 - [x] 27 Three-panel workspace layout
-- [ ] 28 Script/Scene panel
-- [ ] 29 Generate Video action → GenerationJob
+- [x] 28 Script/Scene panel
+- [x] 29 Generate Video action → GenerationJob
 
 ### Phase 9 — Generation Pipeline (Worker)
 

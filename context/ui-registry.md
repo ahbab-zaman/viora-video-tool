@@ -192,7 +192,7 @@ After building any component — update this file with the component name, file 
 
 ### CreateWorkspaceProvider
 - **File:** `apps/web/src/components/create/CreateWorkspaceContext.tsx`
-- **Purpose:** React Context for shared workspace state (project, conversation, scenes, presenter photo, voice, style, duration)
+- **Purpose:** React Context for shared workspace state (project, conversation, scriptId, scriptContent, scenes, presenter photo, voice, style, duration)
 - **Classes:** N/A (context provider)
 - **Usage:** Wraps CreateWorkspace, consumed by all child panels
 
@@ -216,9 +216,9 @@ After building any component — update this file with the component name, file 
 
 ### ScenePanel
 - **File:** `apps/web/src/components/create/ScenePanel.tsx`
-- **Purpose:** Horizontal scrollable scene cards showing script breakdown below the three panels
-- **Classes:** Container: `border-t border-border bg-surface-secondary`; Card: `w-48 shrink-0 rounded-xl border border-border bg-surface p-3`
-- **Usage:** Bottom strip of CreateWorkspace when scenes exist
+- **Purpose:** Tabbed Script/Scene panel below the three-panel workspace — Script tab shows full script text, Scenes tab shows selectable scene list with inline editing (text, duration, emotion, speaking style, gesture, pose)
+- **Classes:** Container: `h-64 border-t border-border bg-surface-secondary`; Tabs: `border-b-2 border-accent text-accent`; Scene list: `w-56 shrink-0 overflow-y-auto border-r border-border`; Scene card active: `border-accent bg-accent/5`; Scene card hover: `hover:border-accent/30 hover:bg-surface-hover`; Detail form inputs: `rounded-lg border border-border bg-surface`; Save: `bg-accent text-accent-foreground rounded-md`
+- **Usage:** Bottom strip of CreateWorkspace when script or scenes exist
 
 ### GenerateButton
 - **File:** `apps/web/src/components/create/GenerateButton.tsx`
