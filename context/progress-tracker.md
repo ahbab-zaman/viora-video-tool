@@ -8,8 +8,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 9 — Generation Pipeline (Worker)
-**Last completed:** 30 BullMQ queue wiring
-**Next:** 31 generate_voice (Piper)
+**Last completed:** 31 generate_voice (Piper)
+**Next:** 32 generate_avatar (SadTalker)
 
 ---
 
@@ -52,7 +52,6 @@ Update this file after every completed feature. Any AI agent reading this should
 - [x] 21 Conversational script editing
 
 ### Phase 6 — Scene Generation
-
 - [x] 22 Script → scenes breakdown
 - [x] 23 Scene editor UI
 
@@ -71,7 +70,7 @@ Update this file after every completed feature. Any AI agent reading this should
 ### Phase 9 — Generation Pipeline (Worker)
 
 - [x] 30 BullMQ queue wiring
-- [ ] 31 generate_voice (Piper)
+- [x] 31 generate_voice (Piper)
 - [ ] 32 generate_avatar (SadTalker)
 - [ ] 33 render_video (FFmpeg)
 - [ ] 34 upload_video (Cloudinary)

@@ -46,7 +46,7 @@ Living document. Every library used in the project must be listed here with its 
 ### AI Vendor Integrations — confirm before use
 
 - **Groq Compound** — confirm official SDK (`groq` Python package vs. raw HTTP calls) and whether "Compound" refers to a specific model/endpoint name on Groq's API.
-- **Piper** — typically run as a local CLI/binary (`piper` executable) or via a Python wrapper, not a pip-installable TTS engine in the traditional sense. Confirm whether it's invoked via `subprocess` or a maintained Python binding.
+- **Piper** — runs as a local CLI binary (`piper` executable), invoked via `subprocess` in `piper_service.py`. Requires `PIPER_BINARY` and `PIPER_MODELS_DIR` env vars. Models are `.onnx` files stored locally.
 - **Replicate (SadTalker)** — confirm the exact Replicate model identifier/version being called (Replicate model names/versions can change), and confirm expected input format (photo URL vs. base64, audio format) against Replicate's docs for that model before writing `replicate_service.py`.
 
 ---

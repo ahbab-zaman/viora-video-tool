@@ -21,3 +21,14 @@ export type GenerationJobPayload = {
   speakingStyle: string;
   videoDuration: number;
 };
+
+export type SceneData = {
+  id: string;
+  order: number;
+  text: string;
+  duration: number;
+  emotion: string;
+  speakingStyle: string;
+  gesture: string;
+  pose: string;
+};
