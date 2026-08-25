@@ -7,6 +7,8 @@ from services.callback_service import (
 )
 from services.piper_service import generate_scene_audio
 from services.replicate_service import generate_scene_avatars
+from services.ffmpeg_service import render_video
+from services.upload_service import upload_video
 from core.logging import get_logger
 
 logger = get_logger("jobs.generate_video")
@@ -86,13 +88,36 @@ async def handle_generate_video(payload: dict) -> None:
         )
 
         await report_status(job_id, "rendering")
-        logger.info("[job:generate_video] Video rendering step (placeholder)")
+        final_video_path = await render_video(avatar_results, job_id)
+
+        if not final_video_path:
+            await report_fail(job_id, "Video rendering failed")
+            return
+
+        logger.info(
+            "[job:generate_video] Rendering complete for job %s",
+            job_id,
+        )
 
         await report_status(job_id, "uploading")
-        logger.info("[job:generate_video] Upload step (placeholder)")
+        upload_result = upload_video(final_video_path, job_id)
 
-        await report_complete(job_id, video_url="", video_id="")
-        logger.info("[job:generate_video] Job %s completed (placeholder)", job_id)
+        if not upload_result:
+            await report_fail(job_id, "Video upload failed")
+            return
+
+        logger.info(
+            "[job:generate_video] Upload complete for job %s: %s",
+            job_id,
+            upload_result["url"][:80],
+        )
+
+        await report_complete(
+            job_id,
+            video_url=upload_result["url"],
+            video_id=upload_result.get("publicId", ""),
+        )
+        logger.info("[job:generate_video] Job %s completed successfully", job_id)
 
     except Exception:
         error_msg = traceback.format_exc()

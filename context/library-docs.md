@@ -41,7 +41,7 @@ Living document. Every library used in the project must be listed here with its 
 | `httpx` | Used by `callback_service.py` to report job status/results/failures back to `apps/web`'s internal API routes |
 | `cloudinary` (Python SDK) | Upload intermediate files (audio, video segments) to Cloudinary for Replicate input URLs and final video storage |
 | `replicate` | Calls the Replicate-hosted avatar model (SadTalker) — send a photo + audio, receive back a generated video URL. No local model weights, no GPU on the worker machine. Uses model `lucataco/sadtalker`. |
-| `ffmpeg-python` or direct `subprocess` calls to the `ffmpeg` binary | Final video assembly — **confirm approach** |
+| `ffmpeg-python` or direct `subprocess` calls to the `ffmpeg` binary | Final video assembly — uses `asyncio.create_subprocess_exec` to call `ffmpeg` directly for concatenating scene video segments into the final video |
 
 ### AI Vendor Integrations — confirm before use
 
