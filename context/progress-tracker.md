@@ -7,9 +7,9 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** Phase 10 — Generation Screen (Frontend)
-**Last completed:** 38 Failure state + retry
-**Next:** 39 Video grid (Phase 11)
+**Phase:** Phase 11 — Video Library
+**Last completed:** 41 Watch/download/delete/duplicate
+**Next:** 42 Templates page (Phase 12)
 
 ---
 
@@ -84,9 +84,9 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 11 — Video Library
 
-- [ ] 39 Video grid
-- [ ] 40 Search/filter/sort
-- [ ] 41 Watch/download/delete/duplicate
+- [x] 39 Video grid
+- [x] 40 Search/filter/sort
+- [x] 41 Watch/download/delete/duplicate
 
 ### Phase 12 — Templates & Settings
 

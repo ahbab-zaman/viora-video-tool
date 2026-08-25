@@ -236,3 +236,15 @@ After building any component — update this file with the component name, file 
 - **Purpose:** Client component with real-time SSE subscription for pipeline progress; updates step indicators live, shows completion with video link, failure with error details
 - **Classes:** Pipeline step done: `bg-success/10 text-success`; Current: `bg-accent/10 text-accent`; Pending: `bg-surface-secondary text-text-muted`; Spinner: `animate-spin rounded-full border-2 border-accent border-t-transparent`
 - **Usage:** Renders inside GenerationPage, subscribes to `/api/jobs/[jobId]/progress` SSE endpoint
+
+### VideoCard
+- **File:** `apps/web/src/components/videos/VideoCard.tsx`
+- **Purpose:** Video card with thumbnail, title, project, date, duration badge, and context menu (watch, download, duplicate, delete)
+- **Classes:** Card: `rounded-2xl border border-border bg-surface`; Hover: `hover:border-accent/30 hover:bg-surface-hover`; Duration badge: `rounded bg-black/70 px-1.5 py-0.5 text-xs text-white`; Menu: `absolute right-0 top-full z-20 w-40 rounded-xl border border-border bg-surface shadow-lg`
+- **Usage:** Video grid items in Video Library
+
+### VideoGrid
+- **File:** `apps/web/src/components/videos/VideoGrid.tsx`
+- **Purpose:** Client component with search input, sort dropdown, and responsive video card grid; uses `useTransition` for search/sort with loading spinner
+- **Classes:** Search: `rounded-lg border border-border bg-surface pl-10`; Sort: `rounded-lg border border-border bg-surface`; Grid: `grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4`
+- **Usage:** Videos page at `/videos`
