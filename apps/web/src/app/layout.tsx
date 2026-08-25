@@ -1,4 +1,5 @@
 import { Inter } from "next/font/google";
+import { Providers } from "@/components/ui/Providers";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -15,7 +16,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={inter.className}>
-      <body className="bg-background text-text-primary">{children}</body>
+      <body className="bg-background text-text-primary">
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

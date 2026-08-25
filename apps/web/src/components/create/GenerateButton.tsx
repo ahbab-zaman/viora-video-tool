@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { useCreateWorkspace } from "@/components/create/CreateWorkspaceContext";
 import { startGeneration } from "@/actions/generation";
 
@@ -16,6 +17,7 @@ export function GenerateButton() {
   } = useCreateWorkspace();
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const shouldReduceMotion = useReducedMotion();
 
   const canGenerate =
     projectId &&
@@ -58,11 +60,21 @@ export function GenerateButton() {
       {error && (
         <p className="text-xs text-error">{error}</p>
       )}
-      <button
+      <motion.button
         type="button"
         onClick={handleGenerate}
         disabled={!canGenerate || isGenerating}
         className="flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-all hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+        whileHover={shouldReduceMotion || !canGenerate || isGenerating ? undefined : { scale: 1.02 }}
+        whileTap={shouldReduceMotion || !canGenerate || isGenerating ? undefined : { scale: 0.98 }}
+        animate={
+          isGenerating
+            ? shouldReduceMotion
+              ? undefined
+              : { boxShadow: ["0 0 0 0 rgba(99, 102, 241, 0)", "0 0 0 8px rgba(99, 102, 241, 0.15)", "0 0 0 0 rgba(99, 102, 241, 0)"] }
+            : undefined
+        }
+        transition={isGenerating ? { duration: 1.5, repeat: Infinity } : undefined}
       >
         {isGenerating ? (
           <>
@@ -75,7 +87,7 @@ export function GenerateButton() {
             <span>Generate Video</span>
           </>
         )}
-      </button>
+      </motion.button>
     </div>
   );
 }

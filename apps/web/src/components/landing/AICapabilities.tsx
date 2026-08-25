@@ -1,3 +1,7 @@
+"use client";
+
+import { motion, useReducedMotion } from "motion/react";
+
 type Capability = {
   icon: string;
   title: string;
@@ -44,6 +48,8 @@ const capabilities: Capability[] = [
 ];
 
 export function AICapabilities() {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <section className="bg-surface-secondary px-6 py-20">
       <div className="mx-auto max-w-5xl">
@@ -58,10 +64,14 @@ export function AICapabilities() {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {capabilities.map((cap) => (
-            <div
+          {capabilities.map((cap, index) => (
+            <motion.div
               key={cap.title}
               className="rounded-2xl border border-border bg-surface p-6"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.5, delay: index * 0.1 }}
             >
               <span className="text-accent text-lg" aria-hidden="true">
                 {cap.icon}
@@ -72,7 +82,7 @@ export function AICapabilities() {
               <p className="mt-2 text-sm leading-relaxed text-text-secondary">
                 {cap.description}
               </p>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

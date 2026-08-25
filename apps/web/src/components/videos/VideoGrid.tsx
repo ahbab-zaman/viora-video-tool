@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { VideoCard } from "@/components/videos/VideoCard";
 import { getVideos } from "@/actions/videos";
 
@@ -24,6 +25,7 @@ export function VideoGrid({ initialVideos }: VideoGridProps) {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<"newest" | "oldest" | "title">("newest");
   const [isPending, startTransition] = useTransition();
+  const shouldReduceMotion = useReducedMotion();
 
   function handleSearch(value: string) {
     setSearch(value);
@@ -114,13 +116,19 @@ export function VideoGrid({ initialVideos }: VideoGridProps) {
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {videos.map((video) => (
-            <VideoCard
+          {videos.map((video, index) => (
+            <motion.div
               key={video.id}
-              video={video}
-              onDeleted={handleDeleted}
-              onDuplicated={handleDuplicated}
-            />
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: index * 0.05 }}
+            >
+              <VideoCard
+                video={video}
+                onDeleted={handleDeleted}
+                onDuplicated={handleDuplicated}
+              />
+            </motion.div>
           ))}
         </div>
       )}

@@ -1,3 +1,7 @@
+"use client";
+
+import { motion, useReducedMotion } from "motion/react";
+
 type ExampleVideo = {
   title: string;
   category: string;
@@ -38,6 +42,8 @@ const videos: ExampleVideo[] = [
 ];
 
 export function ExampleVideos() {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <section className="bg-surface-secondary px-6 py-20">
       <div className="mx-auto max-w-5xl">
@@ -51,10 +57,15 @@ export function ExampleVideos() {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {videos.map((video) => (
-            <div
+          {videos.map((video, index) => (
+            <motion.div
               key={video.title}
-              className="group cursor-pointer overflow-hidden rounded-2xl border border-border bg-surface transition-all hover:border-accent/30 hover:scale-[1.02]"
+              className="group cursor-pointer overflow-hidden rounded-2xl border border-border bg-surface"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.5, delay: index * 0.1 }}
+              whileHover={shouldReduceMotion ? undefined : { scale: 1.02 }}
             >
               <div className="aspect-video w-full bg-surface-secondary">
                 <div className="flex h-full items-center justify-center">
@@ -83,7 +94,7 @@ export function ExampleVideos() {
                   {video.category}
                 </p>
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

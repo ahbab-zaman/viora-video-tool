@@ -8,8 +8,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 14 — Premium UX & Animation Pass
-**Last completed:** 45 Human-readable error surfaces
-**Next:** 46 Motion for React pass
+**Last completed:** 47 Skeleton loading states
+**Next:** 48 Micro-interactions
 
 ---
 
@@ -100,8 +100,8 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 14 — Premium UX & Animation Pass
 
-- [ ] 46 Motion for React pass (transitions, hero, scroll storytelling)
-- [ ] 47 Skeleton loading states
+- [x] 46 Motion for React pass (transitions, hero, scroll storytelling)
+- [x] 47 Skeleton loading states
 - [ ] 48 Micro-interactions
 
 ---

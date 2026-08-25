@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { deleteVideo, duplicateVideo } from "@/actions/videos";
 
 type Video = {
@@ -39,6 +40,18 @@ export function VideoCard({ video, onDeleted, onDuplicated }: VideoCardProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isDuplicating, setIsDuplicating] = useState(false);
+  const [isDuplicated, setIsDuplicated] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (isDuplicated) {
+      const timer = setTimeout(() => {
+        setIsDuplicated(false);
+        setIsMenuOpen(false);
+      }, 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [isDuplicated]);
 
   async function handleDelete() {
     setIsDeleting(true);
@@ -55,9 +68,12 @@ export function VideoCard({ video, onDeleted, onDuplicated }: VideoCardProps) {
     const result = await duplicateVideo(video.id);
     if (result.success && result.data) {
       onDuplicated(result.data);
+      setIsDuplicating(false);
+      setIsDuplicated(true);
+    } else {
+      setIsDuplicating(false);
+      setIsMenuOpen(false);
     }
-    setIsDuplicating(false);
-    setIsMenuOpen(false);
   }
 
   return (
@@ -111,49 +127,91 @@ export function VideoCard({ video, onDeleted, onDuplicated }: VideoCardProps) {
               </svg>
             </button>
 
-            {isMenuOpen && (
-              <>
-                <div
-                  className="fixed inset-0 z-10"
-                  onClick={() => setIsMenuOpen(false)}
-                />
-                <div className="absolute right-0 top-full z-20 mt-1 w-40 rounded-xl border border-border bg-surface py-1 shadow-lg">
-                  <a
-                    href={video.cloudinaryUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex w-full items-center gap-2 px-3 py-2 text-sm text-text-primary hover:bg-surface-hover"
+            <AnimatePresence>
+              {isMenuOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-10"
                     onClick={() => setIsMenuOpen(false)}
+                  />
+                  <motion.div
+                    className="absolute right-0 top-full z-20 mt-1 w-40 rounded-xl border border-border bg-surface py-1 shadow-lg"
+                    initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.95, y: -4 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.95, y: -4 }}
+                    transition={{ duration: 0.15 }}
                   >
-                    Watch
-                  </a>
-                  <a
-                    href={video.cloudinaryUrl}
-                    download
-                    className="flex w-full items-center gap-2 px-3 py-2 text-sm text-text-primary hover:bg-surface-hover"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Download
-                  </a>
-                  <button
-                    type="button"
-                    onClick={handleDuplicate}
-                    disabled={isDuplicating}
-                    className="flex w-full items-center gap-2 px-3 py-2 text-sm text-text-primary hover:bg-surface-hover disabled:opacity-50"
-                  >
-                    {isDuplicating ? "Duplicating..." : "Duplicate"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDelete}
-                    disabled={isDeleting}
-                    className="flex w-full items-center gap-2 px-3 py-2 text-sm text-error hover:bg-surface-hover disabled:opacity-50"
-                  >
-                    {isDeleting ? "Deleting..." : "Delete"}
-                  </button>
-                </div>
-              </>
-            )}
+                    <a
+                      href={video.cloudinaryUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex w-full items-center gap-2 px-3 py-2 text-sm text-text-primary hover:bg-surface-hover"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      Watch
+                    </a>
+                    <a
+                      href={video.cloudinaryUrl}
+                      download
+                      className="flex w-full items-center gap-2 px-3 py-2 text-sm text-text-primary hover:bg-surface-hover"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      Download
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleDuplicate}
+                      disabled={isDuplicating || isDuplicated}
+                      className="flex w-full items-center gap-2 px-3 py-2 text-sm text-text-primary hover:bg-surface-hover disabled:opacity-50"
+                    >
+                      <AnimatePresence mode="wait">
+                        {isDuplicating ? (
+                          <motion.span
+                            key="duplicating"
+                            initial={shouldReduceMotion ? false : { opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+                            className="flex items-center gap-2"
+                          >
+                            <div className="h-3 w-3 animate-spin rounded-full border-2 border-text-primary border-t-transparent" />
+                            Duplicating...
+                          </motion.span>
+                        ) : isDuplicated ? (
+                          <motion.span
+                            key="duplicated"
+                            initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.8 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+                            className="flex items-center gap-2 text-success"
+                          >
+                            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                            Duplicated
+                          </motion.span>
+                        ) : (
+                          <motion.span
+                            key="idle"
+                            initial={shouldReduceMotion ? false : { opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                          >
+                            Duplicate
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDelete}
+                      disabled={isDeleting}
+                      className="flex w-full items-center gap-2 px-3 py-2 text-sm text-error hover:bg-surface-hover disabled:opacity-50"
+                    >
+                      {isDeleting ? "Deleting..." : "Delete"}
+                    </button>
+                  </motion.div>
+                </>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </div>

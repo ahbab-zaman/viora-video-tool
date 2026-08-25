@@ -2,26 +2,43 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 
 export function Hero() {
   const [prompt, setPrompt] = useState("");
+  const shouldReduceMotion = useReducedMotion();
 
   return (
     <section className="relative flex flex-col items-center justify-center gap-12 px-6 pb-20 pt-32 text-center">
       <div className="space-y-6">
-        <h1 className="text-4xl font-bold leading-tight text-text-primary sm:text-5xl lg:text-6xl">
+        <motion.h1
+          className="text-4xl font-bold leading-tight text-text-primary sm:text-5xl lg:text-6xl"
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+        >
           Create AI presenter videos
           <br />
           from a single photo
-        </h1>
-        <p className="mx-auto max-w-2xl text-lg text-text-secondary">
+        </motion.h1>
+        <motion.p
+          className="mx-auto max-w-2xl text-lg text-text-secondary"
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+        >
           Upload a portrait photo, describe what you want to say, and Viora
           generates a professional talking-head video — no camera, no recording,
           no editing required.
-        </p>
+        </motion.p>
       </div>
 
-      <div className="w-full max-w-2xl">
+      <motion.div
+        className="w-full max-w-2xl"
+        initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.3 }}
+      >
         <div className="relative rounded-xl border border-border bg-surface/80 p-2 backdrop-blur-md">
           <div className="flex items-center gap-3 px-4">
             <span className="text-accent text-lg" aria-hidden="true">
@@ -47,9 +64,14 @@ export function Hero() {
           Try: &quot;Create an energetic LinkedIn intro about our new
           feature&quot;
         </p>
-      </div>
+      </motion.div>
 
-      <div className="relative w-full max-w-3xl overflow-hidden rounded-2xl border border-border bg-surface">
+      <motion.div
+        className="relative w-full max-w-3xl overflow-hidden rounded-2xl border border-border bg-surface"
+        initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.4 }}
+      >
         <div className="aspect-video w-full bg-surface-secondary">
           <div className="flex h-full flex-col items-center justify-center gap-4 text-text-muted">
             <div className="flex h-16 w-16 items-center justify-center rounded-full border border-border bg-surface">
@@ -78,7 +100,7 @@ export function Hero() {
             </p>
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

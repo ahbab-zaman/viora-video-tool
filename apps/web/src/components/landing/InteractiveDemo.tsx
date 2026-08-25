@@ -1,3 +1,7 @@
+"use client";
+
+import { motion, useReducedMotion } from "motion/react";
+
 type Step = {
   icon: string;
   label: string;
@@ -33,6 +37,8 @@ const steps: Step[] = [
 ];
 
 export function InteractiveDemo() {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <section className="bg-surface-secondary px-6 py-20">
       <div className="mx-auto max-w-5xl">
@@ -47,7 +53,14 @@ export function InteractiveDemo() {
 
         <div className="flex flex-col items-center gap-4 md:flex-row md:items-start md:justify-between md:gap-2">
           {steps.map((step, index) => (
-            <div key={step.label} className="flex items-center gap-2 md:flex-col md:items-center md:gap-3">
+            <motion.div
+              key={step.label}
+              className="flex items-center gap-2 md:flex-col md:items-center md:gap-3"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.5, delay: index * 0.1 }}
+            >
               <div className="flex items-center gap-3 md:flex-col md:items-center md:gap-3">
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface text-lg">
                   {step.icon}
@@ -77,7 +90,7 @@ export function InteractiveDemo() {
                   />
                 </svg>
               )}
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

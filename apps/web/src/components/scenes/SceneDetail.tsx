@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { updateScene, deleteScene } from "@/actions/scenes";
 
 type Scene = {
@@ -53,7 +54,16 @@ export function SceneDetail({ scene, onUpdated, onDeleted }: SceneDetailProps) {
   const [gesture, setGesture] = useState(scene.gesture);
   const [pose, setPose] = useState(scene.pose);
   const [isSaving, setIsSaving] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (isSaved) {
+      const timer = setTimeout(() => setIsSaved(false), 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [isSaved]);
 
   async function handleSave() {
     setIsSaving(true);
@@ -69,6 +79,7 @@ export function SceneDetail({ scene, onUpdated, onDeleted }: SceneDetailProps) {
 
     if (result.success && result.data) {
       onUpdated(result.data);
+      setIsSaved(true);
     }
   }
 
@@ -194,14 +205,49 @@ export function SceneDetail({ scene, onUpdated, onDeleted }: SceneDetailProps) {
         </div>
       </div>
 
-      <button
+      <motion.button
         type="button"
         onClick={handleSave}
-        disabled={isSaving}
+        disabled={isSaving || isSaved}
         className="w-full rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover disabled:opacity-50"
+        whileTap={shouldReduceMotion || isSaving || isSaved ? undefined : { scale: 0.98 }}
       >
-        {isSaving ? "Saving..." : "Save changes"}
-      </button>
+        <AnimatePresence mode="wait">
+          {isSaving ? (
+            <motion.span
+              key="saving"
+              initial={shouldReduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+              className="flex items-center justify-center gap-2"
+            >
+              <div className="h-3 w-3 animate-spin rounded-full border-2 border-accent-foreground border-t-transparent" />
+              Saving...
+            </motion.span>
+          ) : isSaved ? (
+            <motion.span
+              key="saved"
+              initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+              className="flex items-center justify-center gap-2"
+            >
+              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              Saved
+            </motion.span>
+          ) : (
+            <motion.span
+              key="idle"
+              initial={shouldReduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+            >
+              Save changes
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </motion.button>
     </div>
   );
 }

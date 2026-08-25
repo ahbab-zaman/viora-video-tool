@@ -23,7 +23,7 @@ Living document. Every library used in the project must be listed here with its 
 | `bullmq` | Enqueue jobs to Redis |
 | `ioredis` | Redis client |
 | `cloudinary` | Signed upload URLs / asset management from the web app |
-| `motion` (Motion for React) | Page transitions, card animations, scroll reveals, micro-interactions |
+| `motion` (Motion for React) | Page transitions, card animations, scroll reveals, micro-interactions (v13.1.1 installed) |
 | `lucide-react` | Icons |
 
 **GSAP** — only added if a specific scroll-based storytelling section on the landing page genuinely needs a timeline Motion for React can't express. Confirm before installing.

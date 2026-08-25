@@ -1,3 +1,7 @@
+"use client";
+
+import { motion, useReducedMotion } from "motion/react";
+
 type Step = {
   number: string;
   title: string;
@@ -26,6 +30,8 @@ const steps: Step[] = [
 ];
 
 export function HowItWorks() {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <section className="px-6 py-20">
       <div className="mx-auto max-w-4xl">
@@ -39,10 +45,14 @@ export function HowItWorks() {
         </div>
 
         <div className="grid gap-8 md:grid-cols-3">
-          {steps.map((step) => (
-            <div
+          {steps.map((step, index) => (
+            <motion.div
               key={step.number}
               className="rounded-2xl border border-border bg-surface p-6"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.5, delay: index * 0.15 }}
             >
               <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-accent/10 text-accent">
                 <span className="text-sm font-semibold">{step.number}</span>
@@ -53,7 +63,7 @@ export function HowItWorks() {
               <p className="mt-2 text-sm leading-relaxed text-text-secondary">
                 {step.description}
               </p>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 
 type UploadState = "idle" | "validating" | "uploading" | "success" | "error";
 
@@ -19,6 +20,14 @@ export function PhotoUpload({ onUploaded }: PhotoUploadProps) {
   const [error, setError] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (state === "success") {
+      const timer = setTimeout(() => setState("idle"), 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [state]);
 
   const validateFile = useCallback(async (file: File): Promise<string | null> => {
     if (!ALLOWED_TYPES.includes(file.type)) {
@@ -142,34 +151,51 @@ export function PhotoUpload({ onUploaded }: PhotoUploadProps) {
               alt="Presenter preview"
               className="mx-auto max-h-80 object-contain"
             />
-            {state === "uploading" && (
-              <div className="absolute inset-0 flex items-center justify-center bg-background/60">
-                <div className="flex items-center gap-2 text-text-primary">
-                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-accent border-t-transparent" />
-                  <span className="text-sm">Uploading...</span>
-                </div>
-              </div>
-            )}
-            {state === "success" && (
-              <div className="absolute inset-0 flex items-center justify-center bg-background/60">
-                <div className="flex items-center gap-2 text-success">
-                  <svg
-                    className="h-5 w-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
+            <AnimatePresence>
+              {state === "uploading" && (
+                <motion.div
+                  className="absolute inset-0 flex items-center justify-center bg-background/60"
+                  initial={shouldReduceMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+                >
+                  <div className="flex items-center gap-2 text-text-primary">
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+                    <span className="text-sm">Uploading...</span>
+                  </div>
+                </motion.div>
+              )}
+              {state === "success" && (
+                <motion.div
+                  className="absolute inset-0 flex items-center justify-center bg-background/60"
+                  initial={shouldReduceMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+                >
+                  <motion.div
+                    className="flex items-center gap-2 text-success"
+                    initial={shouldReduceMotion ? false : { scale: 0.5, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
-                  <span className="text-sm font-medium">Uploaded</span>
-                </div>
-              </div>
-            )}
+                    <svg
+                      className="h-5 w-5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M5 13l4 4L19 7"
+                      />
+                    </svg>
+                    <span className="text-sm font-medium">Uploaded</span>
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
           {state !== "uploading" && (
             <button

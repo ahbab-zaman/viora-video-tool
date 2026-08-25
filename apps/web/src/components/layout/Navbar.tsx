@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 
 type NavItem = {
   label: string;
@@ -17,6 +18,7 @@ const navItems: NavItem[] = [
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
@@ -97,41 +99,49 @@ export function Navbar() {
         </button>
       </div>
 
-      {mobileMenuOpen && (
-        <div className="border-t border-border bg-background/95 backdrop-blur-md md:hidden">
-          <nav className="px-6 py-4" aria-label="Mobile navigation">
-            <ul className="space-y-3">
-              {navItems.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="block text-sm font-medium text-text-secondary transition-colors hover:text-text-primary"
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4">
-              <Link
-                href="/login"
-                className="text-sm font-medium text-text-secondary transition-colors hover:text-text-primary"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Login
-              </Link>
-              <Link
-                href="/login?callbackUrl=/dashboard"
-                className="rounded-md bg-accent px-4 py-2 text-center text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Start Creating
-              </Link>
-            </div>
-          </nav>
-        </div>
-      )}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            className="border-t border-border bg-background/95 backdrop-blur-md md:hidden"
+            initial={shouldReduceMotion ? false : { height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={shouldReduceMotion ? undefined : { height: 0, opacity: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <nav className="px-6 py-4" aria-label="Mobile navigation">
+              <ul className="space-y-3">
+                {navItems.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="block text-sm font-medium text-text-secondary transition-colors hover:text-text-primary"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4">
+                <Link
+                  href="/login"
+                  className="text-sm font-medium text-text-secondary transition-colors hover:text-text-primary"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/login?callbackUrl=/dashboard"
+                  className="rounded-md bg-accent px-4 py-2 text-center text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Start Creating
+                </Link>
+              </div>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }
