@@ -1,44 +1,42 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import sharp from "sharp";
+import { v2 as cloudinary } from "cloudinary";
 
-const CLOUDINARY_CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME;
-const CLOUDINARY_API_KEY = process.env.CLOUDINARY_API_KEY;
-const CLOUDINARY_API_SECRET = process.env.CLOUDINARY_API_SECRET;
+// Configure Cloudinary once using the SDK
+cloudinary.config({
+  cloud_name:
+    process.env.CLOUDINARY_CLOUD_NAME ||
+    process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+  secure: true,
+});
 
 async function uploadToCloudinary(
   buffer: Buffer,
   folder: string
 ): Promise<{ url: string; publicId: string }> {
-  const timestamp = Math.round(Date.now() / 1000);
-  const folderParam = `folder=${folder}&timestamp=${timestamp}`;
-  
-  const crypto = await import("crypto");
-  const signature = crypto
-    .createHash("sha1")
-    .update(folderParam + CLOUDINARY_API_SECRET)
-    .digest("hex");
-
-  const formData = new FormData();
-  formData.append("file", new Blob([new Uint8Array(buffer)], { type: "image/webp" }), "presenter.webp");
-  formData.append("api_key", CLOUDINARY_API_KEY!);
-  formData.append("timestamp", timestamp.toString());
-  formData.append("folder", folder);
-  formData.append("signature", signature);
-
-  const response = await fetch(
-    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
-    {
-      method: "POST",
-      body: formData,
-    }
-  );
-
-  if (!response.ok) {
-    throw new Error("Cloudinary upload failed");
+  const { cloud_name, api_key, api_secret } = cloudinary.config();
+  if (!cloud_name || !api_key || !api_secret) {
+    throw new Error(
+      "Missing Cloudinary configuration (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, or CLOUDINARY_API_SECRET)"
+    );
   }
 
-  const data = await response.json();
-  return { url: data.secure_url, publicId: data.public_id };
+  return new Promise((resolve, reject) => {
+    const uploadStream = cloudinary.uploader.upload_stream(
+      { folder, resource_type: "image" },
+      (error, result) => {
+        if (error || !result) {
+          reject(new Error(`Cloudinary upload failed: ${error?.message ?? "unknown error"}`));
+          return;
+        }
+        resolve({ url: result.secure_url, publicId: result.public_id });
+      }
+    );
+    uploadStream.end(buffer);
+  });
 }
 
 export async function POST(req: NextRequest) {
@@ -80,8 +78,6 @@ export async function POST(req: NextRequest) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    const sharp = (await import("sharp")).default;
-    
     const metadata = await sharp(buffer).metadata();
     if (!metadata.width || !metadata.height) {
       return NextResponse.json(
@@ -117,7 +113,10 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error("[api/upload/presenter]", error);
     return NextResponse.json(
-      { success: false, error: "Upload failed" },
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Upload failed",
+      },
       { status: 500 }
     );
   }

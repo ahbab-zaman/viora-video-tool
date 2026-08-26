@@ -1,13 +1,13 @@
 import os
 
+import cloudinary
 import cloudinary.uploader
-import cloudinary.config as _cloudinary_config
 from core.config import CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
 from core.logging import get_logger
 
 logger = get_logger("upload_service")
 
-_cloudinary_config(
+cloudinary.config(
     cloud_name=CLOUDINARY_CLOUD_NAME,
     api_key=CLOUDINARY_API_KEY,
     api_secret=CLOUDINARY_API_SECRET,

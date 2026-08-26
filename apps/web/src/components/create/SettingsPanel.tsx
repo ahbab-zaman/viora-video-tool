@@ -31,100 +31,144 @@ export function SettingsPanel() {
     setVideoDuration,
   } = useCreateWorkspace();
 
+  const DURATION_PRESETS = [15, 30, 60, 90];
+
   return (
-    <div className="flex h-full flex-col">
-      <div className="border-b border-border px-4 py-3">
-        <h2 className="text-sm font-semibold text-text-primary">Settings</h2>
+    <div className="flex h-full min-h-0 flex-col bg-surface/30">
+      <div className="flex items-center justify-between border-b border-border/80 px-4 py-3 shrink-0 bg-surface/50 backdrop-blur-md">
+        <div className="flex items-center gap-2">
+          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-accent/15 text-accent text-xs">
+            ⚙
+          </span>
+          <h2 className="text-xs font-semibold text-text-primary uppercase tracking-wider">Video Settings</h2>
+        </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4">
-        <div className="space-y-6">
-          <div>
-            <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-text-muted">
+      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 space-y-6">
+        {/* Presenter Photo Upload */}
+        <div>
+          <div className="mb-2 flex items-center justify-between">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
               Presenter Photo
             </h3>
-            {presenterPhotoUrl ? (
-              <div className="space-y-2">
-                <div className="relative overflow-hidden rounded-xl border border-border bg-surface">
-                  <img
-                    src={presenterPhotoUrl}
-                    alt="Presenter"
-                    className="mx-auto max-h-40 w-full object-contain"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setPresenterPhotoUrl(null)}
-                  className="w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary"
-                >
-                  Remove photo
-                </button>
-              </div>
-            ) : (
-              <PhotoUpload onUploaded={setPresenterPhotoUrl} />
+            {presenterPhotoUrl && (
+              <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success">
+                Active
+              </span>
             )}
           </div>
 
-          <div>
-            <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-text-muted">
-              Voice
-            </h3>
-            <div className="space-y-1">
-              {VOICE_OPTIONS.map((voice) => (
+          {presenterPhotoUrl ? (
+            <div className="space-y-2">
+              <div className="relative overflow-hidden rounded-2xl border border-white/[0.1] bg-surface shadow-md">
+                <img
+                  src={presenterPhotoUrl}
+                  alt="Presenter avatar"
+                  className="mx-auto max-h-48 w-full object-cover"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => setPresenterPhotoUrl(null)}
+                className="w-full rounded-xl border border-white/[0.08] bg-surface-secondary/70 px-3 py-2 text-xs font-semibold text-error transition-all hover:bg-error/10 hover:border-error/30"
+              >
+                Remove / Change Photo
+              </button>
+            </div>
+          ) : (
+            <PhotoUpload onUploaded={setPresenterPhotoUrl} />
+          )}
+        </div>
+
+        {/* AI Voice Selection */}
+        <div>
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-text-secondary">
+            AI Voice
+          </h3>
+          <div className="grid grid-cols-1 gap-1.5">
+            {VOICE_OPTIONS.map((voice) => {
+              const isSelected = voiceId === voice.id || (!voiceId && voice.id === "en_us_amy");
+              return (
                 <button
                   key={voice.id}
                   type="button"
                   onClick={() => setVoiceId(voice.id)}
-                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors ${
-                    voiceId === voice.id
-                      ? "border border-accent bg-accent/5 text-accent"
-                      : "border border-transparent text-text-secondary hover:bg-surface-hover hover:text-text-primary"
+                  className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs transition-all ${
+                    isSelected
+                      ? "border border-accent bg-accent/15 text-accent-foreground font-semibold shadow-sm"
+                      : "border border-white/[0.06] bg-surface-secondary/50 text-text-secondary hover:bg-surface-hover hover:text-text-primary"
                   }`}
                 >
-                  <span>{voice.name}</span>
-                  <span className="text-xs text-text-muted">{voice.gender}</span>
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-sm">{voice.gender === "Female" ? "👩" : "👨"}</span>
+                    <span className="font-medium text-text-primary">{voice.name}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] text-text-muted">{voice.gender}</span>
+                    {isSelected && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                    )}
+                  </div>
                 </button>
-              ))}
-            </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Speaking Style */}
+        <div>
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-text-secondary">
+            Speaking Style
+          </h3>
+          <select
+            value={speakingStyle}
+            onChange={(e) => setSpeakingStyle(e.target.value)}
+            className="w-full rounded-xl border border-white/[0.08] bg-surface-secondary px-3.5 py-2.5 text-xs text-text-primary focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+          >
+            {STYLE_OPTIONS.map((style) => (
+              <option key={style.value} value={style.value} className="bg-surface text-text-primary">
+                {style.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Video Duration */}
+        <div>
+          <div className="mb-2 flex items-center justify-between">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
+              Target Duration
+            </h3>
+            <span className="rounded-md bg-accent/15 border border-accent/25 px-2 py-0.5 text-xs font-bold text-accent">
+              {videoDuration}s
+            </span>
           </div>
 
-          <div>
-            <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-text-muted">
-              Speaking Style
-            </h3>
-            <select
-              value={speakingStyle}
-              onChange={(e) => setSpeakingStyle(e.target.value)}
-              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-1 focus:ring-accent"
-            >
-              {STYLE_OPTIONS.map((style) => (
-                <option key={style.value} value={style.value}>
-                  {style.label}
-                </option>
-              ))}
-            </select>
-          </div>
+          <input
+            type="range"
+            min={10}
+            max={120}
+            step={5}
+            value={videoDuration}
+            onChange={(e) => setVideoDuration(Number(e.target.value))}
+            className="w-full accent-accent cursor-pointer"
+          />
 
-          <div>
-            <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-text-muted">
-              Video Duration
-            </h3>
-            <div className="space-y-2">
-              <input
-                type="range"
-                min={10}
-                max={120}
-                step={5}
-                value={videoDuration}
-                onChange={(e) => setVideoDuration(Number(e.target.value))}
-                className="w-full accent-accent"
-              />
-              <div className="flex items-center justify-between text-xs text-text-muted">
-                <span>10s</span>
-                <span className="font-medium text-text-secondary">{videoDuration}s</span>
-                <span>120s</span>
-              </div>
-            </div>
+          <div className="mt-2 grid grid-cols-4 gap-1.5">
+            {DURATION_PRESETS.map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => setVideoDuration(preset)}
+                className={`rounded-lg py-1 text-center text-[11px] font-medium transition-all ${
+                  videoDuration === preset
+                    ? "bg-accent/20 border border-accent/40 text-accent font-semibold"
+                    : "bg-surface-secondary border border-white/[0.05] text-text-muted hover:text-text-primary"
+                }`}
+              >
+                {preset}s
+              </button>
+            ))}
           </div>
         </div>
       </div>

@@ -40,9 +40,10 @@ export async function POST(
     });
 
     if (job.userId) {
-      await prisma.usage.update({
+      await prisma.usage.upsert({
         where: { userId: job.userId },
-        data: { failedGenerations: { increment: 1 } },
+        update: { failedGenerations: { increment: 1 } },
+        create: { userId: job.userId, failedGenerations: 1 },
       });
     }
 

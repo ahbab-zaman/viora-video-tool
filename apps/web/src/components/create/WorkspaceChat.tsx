@@ -27,7 +27,7 @@ const WELCOME_MESSAGE: Message = {
 };
 
 export function WorkspaceChat({ projectId, conversationId }: WorkspaceChatProps) {
-  const { setConversationId } = useCreateWorkspace();
+  const { setConversationId, setScriptContent } = useCreateWorkspace();
   const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE]);
   const [content, setContent] = useState("");
   const [isSending, setIsSending] = useState(false);
@@ -49,6 +49,10 @@ export function WorkspaceChat({ projectId, conversationId }: WorkspaceChatProps)
 
   function handleAssistantMessage(message: Message) {
     setMessages((prev) => [...prev, message]);
+    // If the assistant message contains script content or substantial text, update workspace script
+    if (message.content && message.content.length > 40) {
+      setScriptContent(message.content);
+    }
   }
 
   async function ensureConversation(): Promise<string | null> {
@@ -68,12 +72,11 @@ export function WorkspaceChat({ projectId, conversationId }: WorkspaceChatProps)
     return null;
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!content.trim() || isSending) return;
+  async function sendMessage(textToSend: string) {
+    if (!textToSend.trim() || isSending) return;
 
     setIsSending(true);
-    const userMessage = content.trim();
+    const userMessage = textToSend.trim();
     setContent("");
 
     try {
@@ -112,6 +115,16 @@ export function WorkspaceChat({ projectId, conversationId }: WorkspaceChatProps)
     }
   }
 
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    await sendMessage(content);
+  }
+
+  function handleSelectPrompt(promptText: string) {
+    setContent(promptText);
+    sendMessage(promptText);
+  }
+
   function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
@@ -123,40 +136,48 @@ export function WorkspaceChat({ projectId, conversationId }: WorkspaceChatProps)
     setContent(e.target.value);
     if (textareaRef.current) {
       textareaRef.current.style.height = "auto";
-      textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
+      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 120)}px`;
     }
   }
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="border-b border-border px-4 py-3">
-        <h2 className="text-sm font-semibold text-text-primary">AI Assistant</h2>
-        <p className="text-xs text-text-muted">Describe your video idea</p>
-      </div>
-
-      <div className="flex-1 overflow-hidden">
-        <MessageList messages={messages} />
-      </div>
-
-      <form onSubmit={handleSubmit} className="border-t border-border p-4">
-        <div className="flex items-end gap-3 rounded-xl border border-border bg-surface p-3">
-          <span className="text-accent shrink-0 text-lg" aria-hidden="true">
+    <div className="flex h-full min-h-0 flex-col bg-surface/30">
+      {/* Column Header */}
+      <div className="flex items-center justify-between border-b border-border/80 px-4 py-3 shrink-0 bg-surface/50 backdrop-blur-md">
+        <div className="flex items-center gap-2">
+          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-accent/15 text-accent text-xs font-bold">
             ✦
           </span>
+          <div>
+            <h2 className="text-xs font-semibold text-text-primary uppercase tracking-wider">AI Assistant</h2>
+            <p className="text-[11px] text-text-muted">Chat to draft & refine your video</p>
+          </div>
+        </div>
+        <span className="flex h-2 w-2 rounded-full bg-success shadow-[0_0_8px_#22c55e]" title="AI Ready" />
+      </div>
+
+      {/* Message List Area - with hidden scrollbar and full vertical scroll */}
+      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar flex flex-col">
+        <MessageList messages={messages} onSelectPrompt={handleSelectPrompt} />
+      </div>
+
+      {/* Chat Input Box */}
+      <form onSubmit={handleSubmit} className="border-t border-border/80 p-3 bg-surface/60 backdrop-blur-md shrink-0">
+        <div className="flex items-end gap-2 rounded-2xl border border-white/[0.08] bg-surface-secondary/90 p-2.5 shadow-inner focus-within:border-accent/50 focus-within:ring-1 focus-within:ring-accent/40 transition-all">
           <textarea
             ref={textareaRef}
             value={content}
             onChange={handleChange}
             onKeyDown={handleKeyDown}
-            placeholder="Describe your video idea or ask for script changes..."
+            placeholder="Describe your video idea or ask to refine script..."
             rows={1}
-            className="max-h-32 min-h-[40px] flex-1 resize-none bg-transparent text-sm text-text-primary placeholder-text-muted focus:outline-none"
+            className="max-h-28 min-h-[36px] flex-1 resize-none bg-transparent px-1.5 py-1 text-xs text-text-primary placeholder-text-muted focus:outline-none no-scrollbar leading-relaxed"
             aria-label="Chat message"
           />
           <motion.button
             type="submit"
             disabled={!content.trim() || isSending || isSent}
-            className="shrink-0 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover disabled:opacity-50"
+            className="shrink-0 rounded-xl bg-accent px-3 py-2 text-xs font-semibold text-accent-foreground shadow-md transition-all hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             whileTap={shouldReduceMotion || !content.trim() || isSending || isSent ? undefined : { scale: 0.95 }}
           >
             <AnimatePresence mode="wait">
@@ -166,10 +187,10 @@ export function WorkspaceChat({ projectId, conversationId }: WorkspaceChatProps)
                   initial={shouldReduceMotion ? false : { opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={shouldReduceMotion ? undefined : { opacity: 0 }}
-                  className="flex items-center gap-2"
+                  className="flex items-center gap-1.5"
                 >
                   <div className="h-3 w-3 animate-spin rounded-full border-2 border-accent-foreground border-t-transparent" />
-                  Thinking...
+                  <span>Thinking</span>
                 </motion.span>
               ) : isSent ? (
                 <motion.span
@@ -177,28 +198,33 @@ export function WorkspaceChat({ projectId, conversationId }: WorkspaceChatProps)
                   initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={shouldReduceMotion ? undefined : { opacity: 0 }}
-                  className="flex items-center gap-1.5"
+                  className="flex items-center gap-1"
                 >
                   <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
-                  Sent
+                  <span>Sent</span>
                 </motion.span>
               ) : (
                 <motion.span
                   key="idle"
                   initial={shouldReduceMotion ? false : { opacity: 0 }}
                   animate={{ opacity: 1 }}
+                  className="flex items-center gap-1"
                 >
-                  Send
+                  <span>Send</span>
+                  <span className="text-[10px]">↵</span>
                 </motion.span>
               )}
             </AnimatePresence>
           </motion.button>
         </div>
-        <p className="mt-2 text-xs text-text-muted">
-          Press Enter to send, Shift+Enter for new line
-        </p>
+        <div className="mt-1.5 flex items-center justify-between px-1">
+          <p className="text-[10px] text-text-muted">
+            Press <kbd className="rounded bg-surface px-1 py-0.5 text-[9px] border border-border">Enter</kbd> to send
+          </p>
+          <span className="text-[10px] text-accent/80 font-medium">Powered by Groq</span>
+        </div>
       </form>
     </div>
   );

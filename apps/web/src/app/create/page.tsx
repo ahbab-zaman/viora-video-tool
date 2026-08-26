@@ -9,7 +9,7 @@ export default async function CreatePage() {
     : null;
 
   return (
-    <AppShell>
+    <AppShell noPadding={true}>
       <CreateWorkspace projectId={projectId} conversationId={null} />
     </AppShell>
   );

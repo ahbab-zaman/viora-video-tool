@@ -1,3 +1,4 @@
+import asyncio
 import replicate
 from core.config import REPLICATE_API_TOKEN
 from core.logging import get_logger
@@ -23,7 +24,7 @@ async def generate_avatar_video(
     emotion: str = "neutral",
     pose: str = "center",
 ) -> str | None:
-    audio_url = upload_file(audio_path, folder="viora/audio")
+    audio_url = await asyncio.to_thread(upload_file, audio_path, folder="viora/audio")
     if not audio_url:
         logger.error("[replicate_service] Failed to upload audio to Cloudinary")
         return None
@@ -65,6 +66,41 @@ async def generate_avatar_video(
         return None
 
 
+async def _generate_single_avatar(
+    scene: dict,
+    audio_path: str | None,
+    presenter_photo_url: str,
+) -> dict:
+    scene_id = scene["id"]
+    order = scene["order"]
+
+    if not audio_path:
+        logger.warning(
+            "[replicate_service] No audio for scene %d, skipping avatar",
+            order,
+        )
+        return {
+            "sceneId": scene_id,
+            "order": order,
+            "videoUrl": None,
+            "success": False,
+        }
+
+    video_url = await generate_avatar_video(
+        presenter_photo_url=presenter_photo_url,
+        audio_path=audio_path,
+        emotion=scene.get("emotion", "neutral"),
+        pose=scene.get("pose", "center"),
+    )
+
+    return {
+        "sceneId": scene_id,
+        "order": order,
+        "videoUrl": video_url,
+        "success": video_url is not None,
+    }
+
+
 async def generate_scene_avatars(
     scenes: list[dict],
     audio_results: list[dict],
@@ -73,49 +109,27 @@ async def generate_scene_avatars(
 ) -> list[dict]:
     audio_map = {r["sceneId"]: r["audioPath"] for r in audio_results if r["success"]}
 
-    results = []
-
-    for scene in scenes:
-        scene_id = scene["id"]
-        audio_path = audio_map.get(scene_id)
-
-        if not audio_path:
-            logger.warning(
-                "[replicate_service] No audio for scene %d, skipping avatar",
-                scene["order"],
-            )
-            results.append(
-                {
-                    "sceneId": scene_id,
-                    "order": scene["order"],
-                    "videoUrl": None,
-                    "success": False,
-                }
-            )
-            continue
-
-        video_url = await generate_avatar_video(
+    tasks = [
+        _generate_single_avatar(
+            scene=scene,
+            audio_path=audio_map.get(scene["id"]),
             presenter_photo_url=presenter_photo_url,
-            audio_path=audio_path,
-            emotion=scene.get("emotion", "neutral"),
-            pose=scene.get("pose", "center"),
         )
+        for scene in scenes
+    ]
 
-        results.append(
-            {
-                "sceneId": scene_id,
-                "order": scene["order"],
-                "videoUrl": video_url,
-                "success": video_url is not None,
-            }
-        )
+    results = await asyncio.gather(*tasks)
 
-    succeeded = sum(1 for r in results if r["success"])
+    # Sort results by scene order
+    sorted_results = sorted(list(results), key=lambda r: r["order"])
+
+    succeeded = sum(1 for r in sorted_results if r["success"])
     logger.info(
-        "[replicate_service] Generated avatars for %d/%d scenes in job %s",
+        "[replicate_service] Generated avatars for %d/%d scenes in job %s (parallel)",
         succeeded,
         len(scenes),
         job_id,
     )
 
-    return results
+    return sorted_results
+

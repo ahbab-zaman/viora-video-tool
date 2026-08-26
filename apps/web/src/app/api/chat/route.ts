@@ -73,6 +73,7 @@ Always respond in a helpful, professional manner. If the user asks you to genera
       })),
     ];
 
+    const model = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
     const groqResponse = await fetch(GROQ_API_URL, {
       method: "POST",
       headers: {
@@ -80,7 +81,7 @@ Always respond in a helpful, professional manner. If the user asks you to genera
         Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
       },
       body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
+        model,
         messages,
         temperature: 0.7,
         max_tokens: 2048,
@@ -88,7 +89,8 @@ Always respond in a helpful, professional manner. If the user asks you to genera
     });
 
     if (!groqResponse.ok) {
-      console.error("[api/chat] Groq API error:", groqResponse.status);
+      const errorText = await groqResponse.text().catch(() => "");
+      console.error("[api/chat] Groq API error:", groqResponse.status, errorText);
       return NextResponse.json(
         { success: false, error: "AI service temporarily unavailable" },
         { status: 502 }
@@ -118,9 +120,10 @@ Always respond in a helpful, professional manner. If the user asks you to genera
       data: { updatedAt: new Date() },
     });
 
-    await prisma.usage.update({
+    await prisma.usage.upsert({
       where: { userId: user.id },
-      data: { aiRequests: { increment: 1 } },
+      update: { aiRequests: { increment: 1 } },
+      create: { userId: user.id, aiRequests: 1 },
     });
 
     return NextResponse.json({

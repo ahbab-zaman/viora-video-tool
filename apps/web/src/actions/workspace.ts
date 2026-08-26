@@ -35,6 +35,65 @@ export async function getOrCreateDraftProject() {
   }
 }
 
+export async function ensureScriptAndScenes(projectId: string, content: string) {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return { success: false, error: "Unauthorized" };
+
+    let script = await prisma.script.findFirst({
+      where: { projectId, userId: user.id },
+      include: { scenes: { orderBy: { order: "asc" } } },
+    });
+
+    const scriptText = content?.trim() || "Welcome to my new video.";
+
+    if (!script) {
+      script = await prisma.script.create({
+        data: {
+          projectId,
+          userId: user.id,
+          content: scriptText,
+        },
+        include: { scenes: true },
+      });
+    } else if (content && script.content !== scriptText) {
+      script = await prisma.script.update({
+        where: { id: script.id },
+        data: { content: scriptText },
+        include: { scenes: true },
+      });
+    }
+
+    if (script.scenes.length === 0) {
+      const createdScene = await prisma.scene.create({
+        data: {
+          scriptId: script.id,
+          order: 1,
+          text: scriptText,
+          duration: 15,
+          emotion: "neutral",
+          speakingStyle: "normal",
+          gesture: "subtle",
+          pose: "center",
+        },
+      });
+      script.scenes = [createdScene];
+    }
+
+    return {
+      success: true,
+      data: {
+        scriptId: script.id,
+        content: script.content,
+        scenes: script.scenes,
+      },
+    };
+  } catch (error) {
+    console.error("[actions/workspace/ensureScriptAndScenes]", error);
+    return { success: false, error: "Failed to initialize script and scenes" };
+  }
+}
+
 export async function createWorkspaceConversation(projectId: string) {
   try {
     const user = await getCurrentUser();
@@ -62,3 +121,5 @@ export async function createWorkspaceConversation(projectId: string) {
     return { success: false, error: "Failed to create conversation" };
   }
 }
+
+

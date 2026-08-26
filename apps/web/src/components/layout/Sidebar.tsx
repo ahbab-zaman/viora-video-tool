@@ -23,14 +23,23 @@ const bottomNavItems: NavItem[] = [
   { label: "Help", href: "/help", icon: "?" },
 ];
 
-export function Sidebar() {
+type SidebarProps = {
+  isOpen?: boolean;
+  onClose?: () => void;
+};
+
+export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
   const pathname = usePathname();
 
-  return (
-    <aside className="fixed left-0 top-0 bottom-0 z-40 w-64 bg-surface/80 border-r border-white/[0.06] backdrop-blur-xl flex flex-col justify-between">
+  const sidebarContent = (
+    <aside className="h-full w-64 bg-surface/95 border-r border-white/[0.06] backdrop-blur-xl flex flex-col justify-between overflow-y-auto">
       <div>
-        <div className="p-6">
-          <Link href="/dashboard" className="flex items-center gap-2.5 group">
+        <div className="p-5 flex items-center justify-between">
+          <Link
+            href="/dashboard"
+            onClick={onClose}
+            className="flex items-center gap-2.5 group"
+          >
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/15 border border-accent/30 text-accent transition-transform group-hover:scale-105">
               <span className="text-lg">✦</span>
             </div>
@@ -43,6 +52,19 @@ export function Sidebar() {
               </span>
             </div>
           </Link>
+
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="lg:hidden p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-hover transition-colors"
+              aria-label="Close menu"
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          )}
         </div>
 
         <nav className="px-3" aria-label="Main App Navigation">
@@ -54,6 +76,7 @@ export function Sidebar() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    onClick={onClose}
                     className={`relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
                       isActive
                         ? "bg-accent/15 text-accent-foreground font-semibold shadow-inner border border-accent/25"
@@ -87,6 +110,7 @@ export function Sidebar() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    onClick={onClose}
                     className={`flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm font-medium transition-colors ${
                       isActive
                         ? "bg-accent/15 text-accent font-semibold border border-accent/25"
@@ -116,5 +140,28 @@ export function Sidebar() {
         </div>
       </div>
     </aside>
+  );
+
+  return (
+    <>
+      {/* Desktop fixed sidebar */}
+      <div className="hidden lg:block fixed left-0 top-0 bottom-0 z-40 w-64">
+        {sidebarContent}
+      </div>
+
+      {/* Mobile drawer with backdrop */}
+      {isOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          <div
+            onClick={onClose}
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
+            aria-hidden="true"
+          />
+          <div className="relative z-10 w-64 max-w-[80vw] h-full shadow-2xl animate-in slide-in-from-left duration-200">
+            {sidebarContent}
+          </div>
+        </div>
+      )}
+    </>
   );
 }

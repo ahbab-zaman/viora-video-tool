@@ -75,9 +75,10 @@ export async function startGeneration(input: StartGenerationInput) {
       jobId: job.id,
     });
 
-    await prisma.usage.update({
+    await prisma.usage.upsert({
       where: { userId: user.id },
-      data: { videosGenerated: { increment: 1 } },
+      update: { videosGenerated: { increment: 1 } },
+      create: { userId: user.id, videosGenerated: 1 },
     });
 
     return { success: true, data: { jobId: job.id } };

@@ -77,15 +77,21 @@ async def concatenate_videos(
         return await _download_file(video_urls[0], output_path)
 
     temp_dir = tempfile.mkdtemp(prefix="viora_render_")
-    segment_paths = []
+    segment_paths = [
+        os.path.join(temp_dir, f"segment_{i:04d}.mp4")
+        for i in range(len(video_urls))
+    ]
 
-    for i, url in enumerate(video_urls):
-        segment_path = os.path.join(temp_dir, f"segment_{i:04d}.mp4")
-        success = await _download_file(url, segment_path)
-        if not success:
-            logger.error("[ffmpeg_service] Failed to download segment %d", i)
-            return False
-        segment_paths.append(segment_path)
+    download_tasks = [
+        _download_file(url, segment_paths[i])
+        for i, url in enumerate(video_urls)
+    ]
+
+    download_results = await asyncio.gather(*download_tasks)
+
+    if not all(download_results):
+        logger.error("[ffmpeg_service] One or more video segments failed to download")
+        return False
 
     concat_file = os.path.join(temp_dir, "concat.txt")
     with open(concat_file, "w") as f:

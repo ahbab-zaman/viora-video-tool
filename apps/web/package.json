@@ -14,19 +14,22 @@
     "@prisma/client": "^6.19.3",
     "@viora/shared-types": "workspace:*",
     "bullmq": "^6.2.0",
+    "cloudinary": "^2.10.1",
     "ioredis": "^6.0.0",
     "motion": "^13.1.1",
     "next": "16.3.1",
     "next-auth": "5.0.0-beta.32",
     "next-themes": "^0.4.6",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "sharp": "^0.35.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/sharp": "^0.32.0",
     "eslint": "^9",
     "eslint-config-next": "16.3.1",
     "prisma": "^6.19.3",

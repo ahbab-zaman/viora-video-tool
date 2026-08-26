@@ -65,6 +65,7 @@ Return ONLY a valid JSON array of scene objects, no other text. Example:
 
     const userMessage = `Break this script into scenes:\n\n${script.content}`;
 
+    const model = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
     const groqResponse = await fetch(GROQ_API_URL, {
       method: "POST",
       headers: {
@@ -72,7 +73,7 @@ Return ONLY a valid JSON array of scene objects, no other text. Example:
         Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
       },
       body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
+        model,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userMessage },
@@ -83,7 +84,8 @@ Return ONLY a valid JSON array of scene objects, no other text. Example:
     });
 
     if (!groqResponse.ok) {
-      console.error("[api/scenes/generate] Groq API error:", groqResponse.status);
+      const errorText = await groqResponse.text().catch(() => "");
+      console.error("[api/scenes/generate] Groq API error:", groqResponse.status, errorText);
       return NextResponse.json(
         { success: false, error: "AI service temporarily unavailable" },
         { status: 502 }
@@ -134,9 +136,10 @@ Return ONLY a valid JSON array of scene objects, no other text. Example:
       )
     );
 
-    await prisma.usage.update({
+    await prisma.usage.upsert({
       where: { userId: user.id },
-      data: { aiRequests: { increment: 1 } },
+      update: { aiRequests: { increment: 1 } },
+      create: { userId: user.id, aiRequests: 1 },
     });
 
     return NextResponse.json({

@@ -88,45 +88,62 @@ async def generate_audio(
         return False
 
 
+async def _generate_single_scene_audio(
+    scene: dict,
+    voice_id: str,
+    output_dir: str,
+) -> dict:
+    order = scene["order"]
+    scene_id = scene["id"]
+    output_file = os.path.join(output_dir, f"scene_{order}.wav")
+
+    success = await generate_audio(
+        text=scene["text"],
+        voice_id=voice_id,
+        speaking_style=scene.get("speakingStyle", "normal"),
+        output_path=output_file,
+    )
+
+    if not success:
+        logger.warning(
+            "[piper_service] Failed to generate audio for scene %d",
+            order,
+        )
+
+    return {
+        "sceneId": scene_id,
+        "order": order,
+        "audioPath": output_file if success else None,
+        "success": success,
+    }
+
+
 async def generate_scene_audio(
     scenes: list[dict],
     voice_id: str,
     job_id: str,
 ) -> list[dict]:
     output_dir = tempfile.mkdtemp(prefix=f"viora_audio_{job_id}_")
-    results = []
 
-    for scene in scenes:
-        output_file = os.path.join(output_dir, f"scene_{scene['order']}.wav")
-
-        success = await generate_audio(
-            text=scene["text"],
+    tasks = [
+        _generate_single_scene_audio(
+            scene=scene,
             voice_id=voice_id,
-            speaking_style=scene.get("speakingStyle", "normal"),
-            output_path=output_file,
+            output_dir=output_dir,
         )
+        for scene in scenes
+    ]
 
-        results.append(
-            {
-                "sceneId": scene["id"],
-                "order": scene["order"],
-                "audioPath": output_file if success else None,
-                "success": success,
-            }
-        )
+    results = await asyncio.gather(*tasks)
+    sorted_results = sorted(list(results), key=lambda r: r["order"])
 
-        if not success:
-            logger.warning(
-                "[piper_service] Failed to generate audio for scene %d",
-                scene["order"],
-            )
-
-    succeeded = sum(1 for r in results if r["success"])
+    succeeded = sum(1 for r in sorted_results if r["success"])
     logger.info(
-        "[piper_service] Generated audio for %d/%d scenes in job %s",
+        "[piper_service] Generated audio for %d/%d scenes in job %s (parallel)",
         succeeded,
         len(scenes),
         job_id,
     )
 
-    return results
+    return sorted_results
+
