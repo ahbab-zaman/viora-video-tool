@@ -8,7 +8,13 @@ from core.logging import get_logger
 
 logger = get_logger("ffmpeg_service")
 
-_FFMPEG_BINARY = "ffmpeg"
+try:
+    import imageio_ffmpeg
+    _DEFAULT_FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
+except Exception:
+    _DEFAULT_FFMPEG = "ffmpeg"
+
+_FFMPEG_BINARY = os.getenv("FFMPEG_BINARY", _DEFAULT_FFMPEG)
 _TIMEOUT = httpx.Timeout(60.0, connect=10.0)
 
 
@@ -38,7 +44,7 @@ async def _download_file(url: str, output_path: str) -> bool:
 
 
 async def _run_ffmpeg(args: list[str]) -> bool:
-    logger.info("[ffmpeg_service] Running: ffmpeg %s", " ".join(args[1:]))
+    logger.info("[ffmpeg_service] Running: ffmpeg %s", " ".join(args))
     try:
         proc = await asyncio.create_subprocess_exec(
             _FFMPEG_BINARY,
@@ -158,4 +164,39 @@ async def render_video(
         file_size,
     )
 
+    return output_path
+
+
+async def audio_to_video(audio_path: str) -> str | None:
+    """Wrap an audio file into a silent-black-frame MP4.
+
+    Used as a free stub when SKIP_AVATAR=true so the full pipeline
+    (render → upload) can run without Replicate credits.
+    """
+    output_dir = tempfile.mkdtemp(prefix="viora_stub_")
+    output_path = os.path.join(output_dir, "stub_video.mp4")
+
+    # lavfi black video + the real audio, encoded to a streamable MP4
+    args = [
+        "-y",
+        "-f", "lavfi", "-i", "color=c=black:s=256x256:r=25",
+        "-i", audio_path,
+        "-shortest",
+        "-c:v", "libx264", "-tune", "stillimage", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "128k",
+        output_path,
+    ]
+
+    logger.info("[ffmpeg_service] Creating stub video from audio: %s", audio_path)
+    success = await _run_ffmpeg(args)
+
+    if not success or not os.path.isfile(output_path):
+        logger.error("[ffmpeg_service] Failed to create stub video from audio")
+        return None
+
+    logger.info(
+        "[ffmpeg_service] Stub video created: %s (%d bytes)",
+        output_path,
+        os.path.getsize(output_path),
+    )
     return output_path

@@ -1,9 +1,9 @@
 import asyncio
-import json
 import signal
 import sys
+import urllib.parse
 
-import redis.asyncio as aioredis
+from bullmq import Worker
 
 from core.config import REDIS_URL
 from core.logging import configure_logging, get_logger
@@ -13,13 +13,41 @@ configure_logging()
 logger = get_logger("worker")
 
 QUEUE_NAME = "generate-video"
-POLL_INTERVAL = 1.0
-
-job_handlers = {
-    "generate-video-v1": handle_generate_video,
-}
 
 shutdown_event = asyncio.Event()
+
+
+def _parse_redis_opts(url: str) -> dict:
+    """
+    Parse a Redis URL (redis:// or rediss://) into the connection-options dict
+    that bullmq's Worker constructor expects.
+    """
+    parsed = urllib.parse.urlparse(url)
+    opts: dict = {
+        "host": parsed.hostname or "localhost",
+        "port": parsed.port or 6379,
+    }
+    if parsed.password:
+        opts["password"] = parsed.password
+    if parsed.username and parsed.username != "default":
+        opts["username"] = parsed.username
+    if parsed.scheme == "rediss":
+        opts["ssl"] = True
+    return opts
+
+
+async def process(job, job_token):  # noqa: ARG001
+    """Called by the BullMQ worker for every dequeued job."""
+    job_name = job.name or "generate-video-v1"
+    data = job.data or {}
+
+    logger.info("[worker] Processing job: %s (id=%s)", job_name, data.get("jobId"))
+
+    try:
+        await handle_generate_video(data)
+    except Exception:
+        logger.exception("[worker] Unexpected error processing job %s", data.get("jobId"))
+        raise   # let BullMQ mark the job as failed so retries kick in
 
 
 def handle_signal(sig: int, frame: object) -> None:
@@ -27,64 +55,28 @@ def handle_signal(sig: int, frame: object) -> None:
     shutdown_event.set()
 
 
-async def process_job(raw: bytes | None) -> None:
-    if raw is None:
-        return
-
-    try:
-        entry = json.loads(raw)
-        job_name = entry.get("name", "")
-        job_data = entry.get("data", {})
-
-        handler = job_handlers.get(job_name)
-        if handler is None:
-            logger.warning("[worker] Unknown job name: %s", job_name)
-            return
-
-        logger.info("[worker] Processing job: %s (id=%s)", job_name, job_data.get("jobId"))
-        await handler(job_data)
-    except json.JSONDecodeError:
-        logger.exception("[worker] Failed to decode job message")
-    except Exception:
-        logger.exception("[worker] Unexpected error processing job")
-
-
 async def main() -> None:
     logger.info("[worker] Starting worker, connecting to Redis: %s", REDIS_URL)
 
-    pool = aioredis.ConnectionPool.from_url(REDIS_URL, decode_responses=False)
-    r = aioredis.Redis(connection_pool=pool)
+    redis_opts = _parse_redis_opts(REDIS_URL)
 
-    wait_key = f"bull:{QUEUE_NAME}:wait"
-    active_key = f"bull:{QUEUE_NAME}:active"
+    worker = Worker(
+        QUEUE_NAME,
+        process,
+        {
+            "connection": redis_opts,
+            "concurrency": 2,          # process up to 2 jobs at a time
+            "lockDuration": 300_000,   # 5-minute lock — avatar gen can be slow
+        },
+    )
 
-    logger.info("[worker] Listening on queue: %s", wait_key)
+    logger.info("[worker] Listening on queue: %s", QUEUE_NAME)
 
-    while not shutdown_event.is_set():
-        try:
-            result = await r.brpop(wait_key, timeout=POLL_INTERVAL)
-            if result is None:
-                continue
-
-            _queue_name, raw_value = result
-
-            job_entry = json.loads(raw_value)
-            job_id = job_entry.get("id", "unknown")
-
-            await r.lpush(active_key, json.dumps(job_entry))
-
-            await process_job(raw_value)
-
-            await r.lrem(active_key, 1, json.dumps(job_entry))
-
-        except asyncio.CancelledError:
-            break
-        except Exception:
-            logger.exception("[worker] Error in main loop")
-            await asyncio.sleep(1)
-
-    await r.aclose()
-    logger.info("[worker] Shutdown complete")
+    try:
+        await shutdown_event.wait()
+    finally:
+        await worker.close()
+        logger.info("[worker] Shutdown complete")
 
 
 if __name__ == "__main__":

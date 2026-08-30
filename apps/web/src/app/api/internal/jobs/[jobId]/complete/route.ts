@@ -17,7 +17,7 @@ export async function POST(
 
     const { jobId } = await params;
     const body = await req.json();
-    const { videoUrl, videoId } = body;
+    const { videoUrl, videoId: cloudinaryPublicId } = body;
 
     const job = await prisma.generationJob.findUnique({
       where: { id: jobId },
@@ -30,30 +30,45 @@ export async function POST(
       );
     }
 
+    // Create the Video record — the worker sends the Cloudinary public_id, not a DB row id.
+    const video = await prisma.video.create({
+      data: {
+        title: `Generated Video`,
+        cloudinaryUrl: videoUrl,
+        cloudinaryPublicId: cloudinaryPublicId ?? "",
+        status: "ready",
+        projectId: job.projectId,
+        userId: job.userId,
+        generationJobId: jobId,
+      },
+    });
+
+    // Mark the job completed and link it to the video via the videoId FK.
     await prisma.generationJob.update({
       where: { id: jobId },
       data: {
         status: "completed",
         completedAt: new Date(),
+        videoId: video.id,
       },
     });
 
-    if (videoId) {
-      await prisma.video.update({
-        where: { id: videoId },
-        data: { status: "ready" },
-      });
-    }
+    // Increment usage on completion (not at dispatch time).
+    await prisma.usage.upsert({
+      where: { userId: job.userId },
+      update: { videosGenerated: { increment: 1 } },
+      create: { userId: job.userId, videosGenerated: 1 },
+    });
 
     await publishJobProgress({
       jobId,
       status: "completed",
       videoUrl,
-      videoId,
+      videoId: video.id,
       timestamp: Date.now(),
     });
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true, data: { videoId: video.id } });
   } catch (error) {
     console.error("[internal/jobs/complete]", error);
     return NextResponse.json(

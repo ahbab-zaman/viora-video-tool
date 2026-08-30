@@ -48,34 +48,80 @@ export function GenerationProgress({
   const [status, setStatus] = useState(initialStatus);
   const [error, setError] = useState<string | null>(null);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [connectionError, setConnectionError] = useState<string | null>(null);
   const eventSourceRef = useRef<EventSource | null>(null);
+  const retriesRef = useRef(0);
+  const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     if (initialStatus === "completed" || initialStatus === "failed") return;
 
-    const es = new EventSource(`/api/jobs/${jobId}/progress`);
-    eventSourceRef.current = es;
+    const MAX_RETRIES = 5;
 
-    es.onmessage = (event) => {
-      try {
-        const data: ProgressEvent = JSON.parse(event.data);
-        setStatus(data.status);
-        if (data.error) setError(data.error);
-        if (data.videoUrl) setVideoUrl(data.videoUrl);
-      } catch {
-        console.error("[GenerationProgress] Failed to parse SSE event");
+    function connect() {
+      // Clean up any existing connection before opening a new one
+      if (eventSourceRef.current) {
+        eventSourceRef.current.close();
+        eventSourceRef.current = null;
       }
-    };
 
-    es.onerror = () => {
-      es.close();
-      eventSourceRef.current = null;
-    };
+      console.log(
+        `[GenerationProgress] Connecting to SSE (attempt ${retriesRef.current + 1})`,
+      );
+
+      const es = new EventSource(`/api/jobs/${jobId}/progress`);
+      eventSourceRef.current = es;
+
+      es.onmessage = (event) => {
+        // Successful message resets the retry counter
+        retriesRef.current = 0;
+        setConnectionError(null);
+
+        try {
+          const data: ProgressEvent = JSON.parse(event.data);
+          console.log("[GenerationProgress] SSE event:", data);
+          setStatus(data.status);
+          setError(data.error ?? null);
+          if (data.videoUrl) setVideoUrl(data.videoUrl);
+        } catch {
+          console.error(
+            "[GenerationProgress] Failed to parse SSE event:",
+            event.data,
+          );
+        }
+      };
+
+      es.onerror = () => {
+        es.close();
+        eventSourceRef.current = null;
+
+        if (retriesRef.current < MAX_RETRIES) {
+          const delay = Math.min(1000 * 2 ** retriesRef.current, 30_000);
+          retriesRef.current += 1;
+          console.warn(
+            `[GenerationProgress] SSE error. Reconnecting in ${delay}ms (attempt ${retriesRef.current}/${MAX_RETRIES})`,
+          );
+          retryTimerRef.current = setTimeout(connect, delay);
+        } else {
+          console.error(
+            "[GenerationProgress] SSE failed after max retries. Giving up.",
+          );
+          setConnectionError(
+            "Lost connection to the server. Refresh the page to check progress.",
+          );
+        }
+      };
+    }
+
+    connect();
 
     return () => {
-      es.close();
-      eventSourceRef.current = null;
+      if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+      if (eventSourceRef.current) {
+        eventSourceRef.current.close();
+        eventSourceRef.current = null;
+      }
     };
   }, [jobId, initialStatus]);
 
@@ -101,6 +147,12 @@ export function GenerationProgress({
               : "Generating video"}
         </h1>
       </div>
+
+      {connectionError && (
+        <div className="rounded-2xl border border-border bg-surface p-4 text-sm text-yellow-600 dark:text-yellow-400">
+          ⚠️ {connectionError}
+        </div>
+      )}
 
       <div className="rounded-2xl border border-border bg-surface p-6">
         <h2 className="mb-4 text-base font-semibold text-text-primary">

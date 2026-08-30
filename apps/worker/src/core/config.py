@@ -4,7 +4,14 @@ from pathlib import Path
 def _load_env_files():
     # Look for .env.local and .env in current dir and parent dirs
     current = Path(__file__).resolve().parent
-    search_dirs = [current, current.parent, current.parent.parent, current.parent.parent.parent]
+    search_dirs = [
+        current,
+        current.parent,           # src
+        current.parent.parent,    # worker
+        current.parent.parent.parent,       # apps
+        current.parent.parent.parent.parent,  # project root (D:\Mini-video-tool)
+        Path.cwd(),               # also try the process working directory
+    ]
     env_filenames = [".env.local", ".env"]
 
     for d in search_dirs:
@@ -37,3 +44,6 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 REPLICATE_API_TOKEN = os.getenv("REPLICATE_API_TOKEN", "")
 PIPER_BINARY = os.getenv("PIPER_BINARY", "piper")
 PIPER_MODELS_DIR = os.getenv("PIPER_MODELS_DIR", "models/piper")
+SKIP_AVATAR = os.getenv("SKIP_AVATAR", "false").lower() in ("1", "true", "yes")
+# D-ID uses a hyphen in the env var name; normalise it here
+DID_API_KEY = os.getenv("DID_API_KEY") or os.getenv("D-ID_API_KEY", "")

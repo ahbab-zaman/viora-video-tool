@@ -17,7 +17,7 @@ def upload_file(file_path: str, folder: str = "viora/temp") -> str | None:
         result = cloudinary.uploader.upload(
             file_path,
             folder=folder,
-            resource_type="video",
+            resource_type="auto",
         )
         url = result.get("secure_url")
         if url:

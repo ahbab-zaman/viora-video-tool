@@ -7,14 +7,15 @@ const globalForRedis = globalThis as unknown as {
 function createRedisClient(): Redis {
   const client = new Redis(process.env.REDIS_URL || "redis://localhost:6379", {
     maxRetriesPerRequest: null,
-    enableReadyCheck: false,
     retryStrategy(times) {
       return Math.min(times * 1000, 5000);
     },
   });
 
-  client.on("error", () => {
-    // Suppress unhandled connection errors when Redis is temporarily offline
+  client.on("error", (err) => {
+    if (process.env.NODE_ENV !== "development") {
+      console.error("[redis] Client error:", err);
+    }
   });
 
   return client;

@@ -5,11 +5,12 @@ import Link from "next/link";
 export default async function ProjectDetailPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
+  const { id } = await params;
   const result = await getProjects();
   const projects = result.success && result.data ? result.data : [];
-  const project = projects.find((p) => p.id === params.id);
+  const project = projects.find((p) => p.id === id);
 
   if (!project) {
     return (

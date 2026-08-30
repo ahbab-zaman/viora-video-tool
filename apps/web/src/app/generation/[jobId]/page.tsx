@@ -7,9 +7,10 @@ import Link from "next/link";
 export default async function GenerationPage({
   params,
 }: {
-  params: { jobId: string };
+  params: Promise<{ jobId: string }>;
 }) {
   const user = await getCurrentUser();
+  const { jobId } = await params;
 
   if (!user) {
     return (
@@ -30,7 +31,7 @@ export default async function GenerationPage({
   }
 
   const job = await prisma.generationJob.findUnique({
-    where: { id: params.jobId },
+    where: { id: jobId },
     include: { project: { select: { name: true } } },
   });
 

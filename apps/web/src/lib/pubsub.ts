@@ -6,12 +6,13 @@ function getPubClient(): Redis {
   if (!pubClient) {
     pubClient = new Redis(process.env.REDIS_URL || "redis://localhost:6379", {
       maxRetriesPerRequest: null,
-      enableReadyCheck: false,
       retryStrategy(times) {
         return Math.min(times * 1000, 5000);
       },
     });
-    pubClient.on("error", () => {});
+    pubClient.on("error", (err) => {
+      console.error("[pubsub] Redis pub client error:", err);
+    });
   }
   return pubClient;
 }
@@ -39,11 +40,12 @@ export async function publishJobProgress(event: JobProgressEvent): Promise<void>
 export function createSubClient(): Redis {
   const client = new Redis(process.env.REDIS_URL || "redis://localhost:6379", {
     maxRetriesPerRequest: null,
-    enableReadyCheck: false,
     retryStrategy(times) {
       return Math.min(times * 1000, 5000);
     },
   });
-  client.on("error", () => {});
+  client.on("error", (err) => {
+    console.error("[pubsub] Redis sub client error:", err);
+  });
   return client;
 }

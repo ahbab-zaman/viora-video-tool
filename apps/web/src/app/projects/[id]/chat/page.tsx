@@ -6,9 +6,9 @@ import Link from "next/link";
 export default async function ChatPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  const projectId = params.id;
+  const { id: projectId } = await params;
 
   const conversationsResult = await getConversations(projectId);
   const conversations = conversationsResult.success && conversationsResult.data
